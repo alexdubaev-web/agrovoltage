@@ -1,26 +1,15 @@
-import { loadCollection } from "../../lib/content.js";
-import { itemListLd } from "../../lib/seo.js";
+import { serviceGroups, serviceListLd } from "../../lib/service-groups.js";
 
-// Группы как на главной (макет B): диагностика и выезд — в «Электрике».
-// Края здесь не называются (история 17): они есть в JSON-LD и на /regiony/.
-const GROUPS = [
-  { key: "electrics", name: "Электрика", icon: "bolt", groups: ["diagnostics", "electrics", "field"] },
-  { key: "equipment", name: "Электрооборудование", icon: "gear", groups: ["equipment"] },
-  { key: "climate", name: "Климат", icon: "snowflake", groups: ["climate"] },
-];
+const allGroups = () => serviceGroups({ includeExtra: true });
 
 export default {
   eleventyComputed: {
     seo: () => ({
-      title: "Ремонт и диагностика электрики John Deere: цены",
+      title: "Электрика и кондиционеры John Deere — услуги и цены",
       description:
-        "Диагностика электрики, ремонт проводки, генераторов, стартеров, оборудования кабины и кондиционеров John Deere. Цена «от» у каждой работы, запись по телефону.",
+        "Диагностика и ремонт электрооборудования John Deere, блоков управления и мониторов. Изготовление жгутов, установка и ремонт кондиционеров.",
     }),
-    // Группы с услугами, в порядке GROUPS; пустые группы не выводятся.
-    serviceGroups: () => {
-      const services = loadCollection("services");
-      return GROUPS.map((g) => ({ ...g, items: services.filter((s) => g.groups.includes(s.data.group)) })).filter((g) => g.items.length);
-    },
-    jsonld: () => [itemListLd(loadCollection("services").map((s) => ({ name: s.data.title, url: s.url })))].filter(Boolean),
+    serviceGroups: allGroups,
+    jsonld: () => [serviceListLd(allGroups())].filter(Boolean),
   },
 };

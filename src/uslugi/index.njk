@@ -9,11 +9,13 @@ breadcrumbs:
 ---
 {#- Услуги строками по группам, как на главной (макет B). Группы — index.11tydata.js. -#}
 {%- from "partials/icon.njk" import icon -%}
+{%- from "partials/service-prices.njk" import servicePrice, rates with context -%}
 {%- set home = collections.pages | findBySlug("home") -%}
 <section class="page-head">
   <div class="container">
-    <h1>Диагностика и ремонт электрики John Deere</h1>
-    <p class="lead">Ищем причину неисправности, ремонтируем проводку, генераторы, стартеры, оборудование кабины и кондиционеры. Точную сумму называем после диагностики.</p>
+    <h1>Электрика и кондиционеры сельхозтехники John Deere</h1>
+    <p class="lead">Ищем неисправности и ремонтируем электрооборудование тракторов, комбайнов и опрыскивателей. Изготавливаем жгуты проводки, устанавливаем и ремонтируем кондиционеры.</p>
+    <p class="note"><strong>{{ rates() }}</strong></p>
   </div>
 </section>
 
@@ -32,7 +34,7 @@ breadcrumbs:
               {% if s.data.demo %}<span class="badge badge--demo service-row__demo">Демо</span>{% endif %}
               <span class="service-row__summary">{{ s.data.summary }}</span>
             </span>
-            <span class="service-row__price">{% if s.data.priceFrom %}от {{ s.data.priceFrom | price }}{% else %}по запросу{% endif %}</span>
+            <span class="service-row__price">{{ servicePrice(s.data) }}</span>
             <span class="btn-round" aria-hidden="true">{{ icon("arrow") }}</span>
           </li>
           {%- endeach %}
@@ -66,10 +68,10 @@ breadcrumbs:
 <section class="contact-band" id="forma" aria-labelledby="forma-title">
   <div class="container contact-band__inner">
     <div class="contact-band__head">
-      <h2 id="forma-title">Не нашли свою неисправность?</h2>
+      <h2 id="forma-title">Нужна другая услуга?</h2>
       <a class="contact-band__phone" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}{{ settings.phone }}</a>
     </div>
-    {% set leadForm = { type: "callback", id: "page", variant: "inline", messageLabel: "Что с машиной" } %}
+    {% set leadForm = { type: "callback", id: "page", variant: "inline", messageLabel: "Модель и задача" } %}
     {% include "partials/lead-form.njk" %}
   </div>
 </section>

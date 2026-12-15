@@ -2,7 +2,8 @@
 slug: elektrooborudovanie-kabiny-i-osveshcheniya
 title: Ремонт света и электрооборудования кабины
 group: equipment
-order: 5
+order: 10
+extra: true
 priceFrom: 2000
 summary: 'Чиним фары и рабочий свет, стеклоочистители, вентилятор кабины, кнопки и джойстик подлокотника. Ставим дополнительные фары.'
 symptoms:

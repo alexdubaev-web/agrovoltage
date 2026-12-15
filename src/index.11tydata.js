@@ -1,5 +1,6 @@
 import { loadCollection } from "../lib/content.js";
-import { faqLd, itemListLd } from "../lib/seo.js";
+import { serviceGroups, serviceListLd } from "../lib/service-groups.js";
+import { faqLd } from "../lib/seo.js";
 
 const home = () => loadCollection("pages").find((p) => p.slug === "home");
 
@@ -30,14 +31,6 @@ const XRAY_NODES = [
 // Цена «от …» тем же видом, что фильтр price в eleventy.config.js.
 const priceFrom = (v) =>
   typeof v === "number" ? `от ${v.toLocaleString("ru-RU").replace(/\s/g, " ")} ₽` : "";
-
-// Группы услуг на главной (как в макете B): диагностика и выезд — в «Электрике».
-const SERVICE_GROUPS = [
-  { name: "Электрика", icon: "bolt", groups: ["diagnostics", "electrics", "field"] },
-  // ­ — мягкий перенос: на десктопе название группы делится как в макете.
-  { name: "Электро­оборудование", icon: "gear", groups: ["equipment"] },
-  { name: "Климат", icon: "snowflake", groups: ["climate"] },
-];
 
 function symptoms(services) {
   const list = home()?.data.symptoms || [];
@@ -95,19 +88,11 @@ export default {
         }),
       };
     },
-    serviceGroups: () => {
-      const services = loadCollection("services");
-      return SERVICE_GROUPS.map((g) => ({
-        ...g,
-        items: services
-          .filter((s) => g.groups.includes(s.data.group))
-          .map((s) => ({ url: s.url, title: s.data.title, summary: s.data.summary, image: s.data.image, price: priceFrom(s.data.priceFrom) })),
-      })).filter((g) => g.items.length);
-    },
+    serviceGroups: () => serviceGroups(),
     homeProducts: () => homeProducts(),
     jsonld: () =>
       [
-        itemListLd(loadCollection("services").map((s) => ({ name: s.data.title, url: s.url }))),
+        serviceListLd(serviceGroups()),
         faqLd(home()?.data.faq),
       ].filter(Boolean),
   },

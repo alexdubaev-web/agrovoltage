@@ -43,11 +43,13 @@ collections:
           - { label: Электрооборудование, value: equipment }
           - { label: Кондиционеры, value: climate }
           - { label: Выезд, value: field }
+      - { label: Дополнительная услуга (не показывать на главной), name: extra, widget: boolean, default: false, required: false }
+      - { label: Изготовление или установка, name: customOrder, widget: boolean, default: false, required: false }
       - { label: Краткое описание, name: summary, widget: text }
       - { label: 'Цена от, ₽ (пусто — «по запросу»)', name: priceFrom, widget: number, value_type: int, min: 0, required: false }
       - { label: Картинка, name: image, widget: image, required: false }
-      - { label: 'Признаки неисправности', name: symptoms, widget: list, required: false }
-      - { label: 'Что входит в диагностику', name: diagnosticsSteps, widget: list, required: false }
+      - { label: 'Признаки неисправности или поводы для заказа', name: symptoms, widget: list, required: false }
+      - { label: 'Что проверяем или уточняем перед заказом', name: diagnosticsSteps, widget: list, required: false }
       - { label: 'Перечень работ', name: works, widget: list, required: false }
       - { label: 'Этапы', name: stages, widget: list, required: false }
       - label: Вопросы и ответы
@@ -386,6 +388,9 @@ collections:
           - { label: Ссылка на MAX, name: maxUrl, widget: string, pattern: ['^(\[.+\]|https://.+)$', 'Ссылка, начинается с https://'] }
           - { label: Адрес, name: address, widget: string }
           - { label: Часы работы, name: hours, widget: string }
+          - { label: 'Выезд, ₽/км', name: travelPerKm, widget: number, value_type: int, min: 0 }
+          - { label: 'Нормо-час работы с НДС, ₽', name: laborPerHour, widget: number, value_type: int, min: 0 }
+          - { label: 'НДС в стоимости нормо-часа, %', name: laborVatPercent, widget: number, value_type: int, min: 0, max: 100 }
           - { label: Регионы работы, name: regions, widget: list, min: 1 }
           - label: Реквизиты
             name: legal

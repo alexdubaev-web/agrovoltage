@@ -2,7 +2,8 @@
 slug: zapravka-kondicionera
 title: Заправка кондиционера
 group: climate
-order: 7
+order: 11
+extra: true
 priceFrom: 2500
 summary: 'Проверяем герметичность контура, откачиваем остатки, вакуумируем и заправляем хладагентом по норме для вашей машины.'
 symptoms:

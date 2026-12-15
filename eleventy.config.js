@@ -99,7 +99,6 @@ export default function (eleventyConfig) {
 
   // Данные.
   eleventyConfig.addFilter("findBySlug", (list, slug) => (list || []).find((i) => (i.slug ?? i.data?.slug) === slug));
-  eleventyConfig.addFilter("findByTitle", (list, title) => (list || []).find((i) => (i.data?.title ?? i.title) === title));
   eleventyConfig.addFilter("md", (text) => renderMarkdown(text));
   eleventyConfig.addFilter("isPlaceholder", (v) => typeof v === "string" && /^\s*\[.*\]\s*$/.test(v));
   eleventyConfig.addFilter("price", (value) =>

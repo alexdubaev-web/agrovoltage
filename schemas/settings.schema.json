@@ -7,6 +7,9 @@
     "brand",
     "phone",
     "phoneHref",
+    "travelPerKm",
+    "laborPerHour",
+    "laborVatPercent",
     "email",
     "maxUrl",
     "address",
@@ -31,6 +34,9 @@
       "pattern": "^tel:\\+7\\d{10}$",
       "description": "формат tel:+79620011990"
     },
+    "travelPerKm": { "type": "integer", "minimum": 0 },
+    "laborPerHour": { "type": "integer", "minimum": 0 },
+    "laborVatPercent": { "type": "integer", "minimum": 0, "maximum": 100 },
     "email": {
       "type": "string",
       "pattern": "^(\\[.+\\]|[^@\\s]+@[^@\\s]+\\.[^@\\s]+)$",
