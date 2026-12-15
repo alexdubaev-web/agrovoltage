@@ -7,12 +7,15 @@
 
 | Команда | Что делает |
 |---------|------------|
-| `npm ci` | Ставит зависимости по lock-файлу. |
+| `npm ci --prefer-offline` | Ставит зависимости по lock-файлу, используя кэш npm. Проверено на Node 24. |
 | `npm run build` | Проверяет контент, чистит `dist/`, собирает сайт. |
 | `npm run validate` | Проверяет контент против `schemas/`. |
 | `npm test` | Сначала `npm run build`, затем все тесты (`node --test "tests/*.test.mjs"`). |
 | `node --test tests/<файл>.test.mjs` | Один тестовый файл (нужен собранный `dist/`). |
-| `DEV_PORT=8091 npm run dev` | Сайт на http://localhost:8091/ (по умолчанию порт 8080), PHP выполняет `/api/lead.php`. |
+| `npm run dev` | Eleventy и PHP на http://localhost:8080/. Для другого порта в PowerShell до запуска задать `$env:DEV_PORT = '8091'`. |
+| `node --test tests/sites.test.mjs` | После сборки проверяет публичный пакет Sites, копирование заявки и состава заказа. |
+| `node scripts/export-sites.mjs site-local` | Из корня после сборки готовит статическую копию для Sites в новом или пустом каталоге вне `dist/`. Публикация выполняется отдельно. |
+| `npm audit` | Проверяет зависимости на известные уязвимости. |
 | `php backend/console.php resend` | Переотправляет заявки, не доставленные в каналы. |
 | `php -l <файл>` | Проверка синтаксиса PHP. |
 
@@ -24,10 +27,13 @@
 - `src/_data/settings.json`, `src/_data/models.json` — данные компании и модели техники.
 - `src/*.njk`, `src/_includes/` — страницы и шаблоны (`layouts/base.njk`, `partials/lead-form.njk`).
 - `eleventy.config.js`, `lib/` — коллекции, фильтры, шорткод `{% image %}`, JSON-LD (`lib/seo.js`), адреса (`lib/urls.js`).
-- `src/assets/css/main.css` — вся дизайн-система B: токены в `:root` (`--bg`, `--ink`, `--brand`, `--live`, `--frost`, `--fault`, `--step-*`, `--r-*`) и компоненты. Правки внутренних страниц — только в конец файла под `/* pages */`. Описание — `docs/design-brief.md`, эталон вида — `docs/mockups/home-desktop-b-xray.png` и `home-mobile-b-xray.png`. Шрифты Unbounded и Golos Text — `src/assets/fonts/*.woff2`.
+- `src/assets/css/` — порядок подключения задаёт `layouts/base.njk`. В `main.css` лежат общие токены, компоненты и главная, в `pages.css` — внутренние страницы услуг, статей, регионов и документов, в `catalog.css` — каталог, карточки запчастей на всех страницах и корзина. Шрифты Oswald, Golos Text и Unbounded лежат в `src/assets/fonts/`. Актуальный вид описан в начале `docs/design-brief.md`.
+- `src/index.njk` — фотография мастера с точками `[data-point]` и список неисправностей. Фото берётся из `hero.image` в `src/content/pages/home.md`, позиции точек заданы в `main.css`. До выбора `#diagnostic` скрыт. Без JS точки и симптомы ведут на страницы услуг.
 - «Рентген трактора» на главной: логика — `src/assets/js/xray.js`, картинки — `src/assets/images/xray/`: база `tractor-xray-base.png` неподвижна, поверх неё прозрачные слои подсветки `tractor-xray-<system>-layer.png`. Слои вырезает `python scripts/make-xray-layers.py` из вариантов `tractor-xray-<system>.png` (numpy + Pillow). Подписи узлов на тракторе — кнопки выбора причины. Координаты узлов и точек — `src/index.11tydata.js`, разметка — `src/index.njk`, симптомы — поле `symptoms` в `src/content/pages/home.md`.
 - Иконки — `{% from "partials/icon.njk" import icon %}{{ icon("phone") }}`, набор в `src/_includes/partials/icon.njk`.
-- `src/assets/js/` — клиентский JS: `cart.js`, `forms.js`, `consent.js`, `catalog-search.js`, `xray.js`.
+- `src/assets/js/field.js` — меню, фокус модального окна, панель связи, точки на фото, смета, сортировка и фильтр наличия, копирование артикула. Калькулятор `partials/estimate.njk` берёт тарифы из `settings.json` и считает введённый оплачиваемый путь без удвоения. НДС уже включён в нормо-час.
+- `src/assets/js/catalog-search.js` — поиск по `/katalog/index.json` с резервным поиском по готовой разметке. `cart.js` передаёт заказ через `data-cart-items`. `forms.js` отправляет заявки в PHP, `consent.js` управляет согласием на аналитику.
+- `scripts/export-sites.mjs` — отбор публичных файлов. `scripts/sites-page.mjs` адаптирует HTML и метаданные, `scripts/sites-forms.js` заменяет обработчик форм только в копии для Sites.
 - `public/api/` — точки входа PHP, логика в `backend/src/`; журнал и лог — `storage/`.
 - `src/admin/` — Sveltia CMS (`config.yml` повторяет поля из `schemas/`).
 - `tests/` — тесты, `tests/helpers/` — сборка на фикстурах. SEO-правила — `tests/seo-headings.test.mjs`: на каждой странице один H1, заголовки без пропусков уровней, title уникален, 50–70 символов вместе с суффиксом (`settings.seo.titleSuffix`) и не повторяет H1, description уникален, 120–160. Рентген — `tests/xray.test.mjs`.
@@ -37,8 +43,9 @@
 - `npm test` и `npm run dev` пишут в один `dist/`. Одновременный запуск роняет dev (sharp: «unable to open for write»).
 - Асинхронный шорткод `{% image %}` внутри обычного `{% for %}` через include теряет вывод. Нужен `asyncEach`. Это касается `src/katalog/_product-card.html`: подключать только внутри `asyncEach`, как в `src/index.njk` и `src/katalog/*.njk`.
 - Названия краёв видны только на `/regiony/` (и страницах краёв), `/kontakty/`, `/dostavka/`. На остальных страницах (текст и title) их быть не должно, иначе упадёт тест в `tests/pages.test.mjs`. В JSON-LD (`areaServed`) края остаются.
-- Жёлтого цвета и логотипов John Deere в дизайне нет. `--fault` — только неисправность и ошибки форм, `--frost` — только климат.
-- Картинки рентгена имеют почти белый фон, на `--bg` их кладут через `mix-blend-mode: multiply`. Не перерисовывать без решения.
+- Палитра John Deere — зелёный и жёлтый. В шапке и подвале оставлять оригинальный `src/assets/brand/logo-horizontal.png` АГРОВОЛЬТАЖ без перекраски. С 320 px проверять подписи точек на фото и узлов на схеме в одну строку без обрезки.
+- После `[data-toolbar]` сразу идёт контейнер с товарами. `field.js` берёт его через `nextElementSibling`. У выдачи поиска отдельные `[data-search-toolbar]` и `[data-search-reset]`. Поведение точек, сортировки и сметы проверяет `tests/field.test.mjs`.
+- На Sites загружать только результат экспорта. В нём нет PHP и CMS, индексация закрыта, для связи доступны телефон и копирование текста с ручным резервом. Копирование заказа сохраняет корзину и ничего не отправляет мастеру. Для новых публичных путей и ресурсов проверить список разрешённых файлов в `scripts/export-sites.mjs` и тесты Sites.
 - Трактор не должен сдвигаться при смене причины: высоту карточки держат невидимые копии текста всех причин (`.xray-card__sizer`). Новый симптом с длинным текстом добавляется туда же сам, но вёрстку hero без замера высоты на 375/977/1440 не менять. До 1024 px карточка стоит под трактором (на телефоне подзаголовок — под симптомами), после нажатия на узел `xray.js` докручивает страницу до неё. Слой подсветки ≤ 60 КБ в AVIF 1536 — иначе падает `tests/xray.test.mjs`.
 - Заголовки, title и description на новых страницах проверяет `tests/seo-headings.test.mjs`: новая страница с неверной длиной или вторым H1 роняет `npm test`.
 - `@fontsource/manrope` остался в `package.json`, но шрифт не используется (тест `tests/build.test.mjs` даже требует, чтобы Manrope не было в CSS и HTML). Зависимость не удалена, решение за владельцем.
@@ -46,7 +53,7 @@
 - Node 24 не принимает папку в `node --test`. Нужен glob `"tests/*.test.mjs"`.
 - В локальном PHP нет openssl, curl и mbstring. SMTP по TLS и HTTPS к MAX локально не работают.
 - Sveltia грузится с unpkg: без сети админка не откроется. Локальный режим работает только в Chrome или Edge.
-- Индексация закрыта, пока не заданы `INDEXABLE=true` и `SITE_URL=https://…`.
+- Для основной сборки индексация закрыта, пока не заданы `INDEXABLE=true` и `SITE_URL=https://…`. Экспорт для Sites всегда выставляет `noindex,nofollow`.
 - Заявки, принятые без настроенных каналов (статус `skipped`), `resend` не переотправляет.
 - Новые зависимости не добавлять без решения: тесты и сборка рассчитаны на текущий набор.
 

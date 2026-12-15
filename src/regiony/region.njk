@@ -5,72 +5,60 @@ pagination:
   size: 1
   alias: region
 ---
-{#- Страница края: край в H1 и title (история 11), населённые пункты, услуги строками, FAQ, форма. -#}
 {%- from "partials/icon.njk" import icon -%}
-{%- from "partials/service-prices.njk" import servicePrice with context -%}
+{%- from "partials/service-prices.njk" import servicePrice, rates with context -%}
 {%- set r = region.data -%}
-<article>
-  <section class="page-head">
-    <div class="container">
-      <h1>Ремонт электрики John Deere: {{ r.title }}</h1>
+<article class="manual-list">
+  <header class="container manual-intro">
+    <div>
+      <h1>Ремонт электрики John Deere <span>{{ r.title }}</span></h1>
       <p class="lead">{{ r.lead }}</p>
-      <div class="actions">
+      <div class="journal-actions">
         <a class="btn btn--primary" href="#zayavka" data-lead-open data-message="Регион: {{ r.title }}">Оставить заявку</a>
         <a class="btn btn--ghost" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}Позвонить</a>
       </div>
     </div>
-  </section>
-  {%- if region.content %}
-  <div class="section section--tight">
-    <div class="container prose">{{ region.content | safe }}</div>
-  </div>
-  {%- endif %}
-  {%- if r.localities and r.localities.length %}
-  <section class="section section--tight" aria-labelledby="places-title">
-    <div class="container">
+    <div class="manual-rates">
+      <p>{{ rates() }}</p>
+      <a href="/uslugi/#vyezd">Рассчитать выезд {{ icon("arrow") }}</a>
+    </div>
+  </header>
+  <div class="container">
+    {% if region.content %}<div class="prose">{{ region.content | safe }}</div>{% endif %}
+    {% if r.localities.length %}
+    <section class="manual-columns manual-flow" aria-labelledby="places-title">
       <h2 id="places-title">Населённые пункты</h2>
-      <ul class="chip-list" role="list">{% for place in r.localities %}<li class="chip chip--static">{{ place }}</li>{% endfor %}</ul>
-    </div>
-  </section>
-  {%- endif %}
-  <section class="section" id="uslugi" aria-labelledby="uslugi-title">
-    <div class="container">
-      <h2 id="uslugi-title">Услуги в крае</h2>
-      <ul class="service-group__rows service-rows" role="list">
-        {%- asyncEach item in collections.services %}
-        <li class="service-row">
-          <span class="service-row__media">{% if item.data.image %}{% image item.data.image, item.data.title, "(min-width: 769px) 136px, 112px" %}{% endif %}</span>
-          <span class="service-row__text">
-            <a class="service-row__link" href="{{ item.url }}">{{ item.data.title }}</a>
-            {% if item.data.demo %}<span class="badge badge--demo service-row__demo">Демо</span>{% endif %}
-              <span class="service-row__summary">{{ item.data.summary }}</span>
-          </span>
-          <span class="service-row__price">{{ servicePrice(item.data) }}</span>
-          <span class="btn-round" aria-hidden="true">{{ icon("arrow") }}</span>
-        </li>
-        {%- endeach %}
+      <ul class="chip-list" role="list">
+        {% for place in r.localities %}<li>{{ place }}</li>{% endfor %}
       </ul>
-    </div>
-  </section>
-  {%- if r.faq and r.faq.length %}
-  <section class="section section--alt" id="faq" aria-labelledby="faq-title">
-    <div class="container aside-layout">
-      <h2 id="faq-title">Частые вопросы</h2>
+    </section>
+    {% endif %}
+    <section class="manual-columns manual-flow" id="uslugi">
+      <h2>Услуги в крае</h2>
+      <ul role="list">
+        {% asyncEach item in collections.services %}
+        {% include "../uslugi/_row.html" %}
+        {% endeach %}
+      </ul>
+    </section>
+    {% if r.faq.length %}
+    <section class="manual-columns manual-flow" id="faq">
+      <h2>Частые вопросы</h2>
       <div class="faq">
-        {%- for item in r.faq %}
+        {% for item in r.faq %}
         <details>
           <summary>{{ item.q }}{{ icon("chevron", "faq__chevron") }}</summary>
           <div class="faq__answer"><p>{{ item.a }}</p></div>
         </details>
-        {%- endfor %}
+        {% endfor %}
       </div>
-    </div>
-  </section>
-  {%- endif %}
+    </section>
+    {% endif %}
+  </div>
   <section class="contact-band" id="forma" aria-labelledby="forma-title">
     <div class="container contact-band__inner">
       <div class="contact-band__head">
-        <h2 id="forma-title">Заявка: {{ r.title }}</h2>
+        <h2 id="forma-title">Обсудить выезд</h2>
         <a class="contact-band__phone" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}{{ settings.phone }}</a>
       </div>
       {% set leadForm = { type: "callback", id: "region", variant: "inline", message: "Регион: " + r.title, messageLabel: "Район и что с машиной" } %}

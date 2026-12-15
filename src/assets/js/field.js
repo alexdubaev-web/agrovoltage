@@ -9,10 +9,18 @@ export function estimateCost(km, hours, travelRate, hourlyRate) {
 function estimate(box) {
   const output = box.querySelector("output");
   const price = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 2});
+  const distance = box.querySelector("[data-km]");
+  const hours = box.querySelector("[data-hours]");
+  const decimal = field => {
+    const value = field.value.trim().replace(",", ".");
+    const valid = /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) && Number.isFinite(+value);
+    field.setAttribute("aria-invalid", String(!valid));
+    return valid ? +value : null;
+  };
   const update = () => {
-    const cost = estimateCost(box.querySelector("[data-km]").value, box.querySelector("[data-hours]").value,
-      box.dataset.travel, box.dataset.hour);
-    output.value = cost === null ? "Проверьте значения" : price.format(cost) + " ₽";
+    const cost = estimateCost(decimal(distance), decimal(hours), box.dataset.travel, box.dataset.hour);
+    output.value = cost === null ? "Введите путь и часы числами от нуля" : price.format(cost) + " ₽";
+    output.classList.toggle("estimate__error", cost === null);
   };
   box.addEventListener("input", update);
   update();
@@ -42,7 +50,43 @@ function toolbar(bar) {
   bar.hidden = false;
 }
 
+function modalFocus(doc) {
+  const win = doc.defaultView;
+  const modal = doc.querySelector("#zayavka");
+  if (!modal) return;
+  let opener;
+  const background = [...doc.body.children].filter(el => el !== modal && !el.hasAttribute("inert"));
+  const sync = () => {
+    const active = win.location.hash === "#zayavka" || modal.classList.contains("is-open");
+    for (const el of background) el.toggleAttribute("inert", active);
+    if (active) {
+      if (!modal.contains(doc.activeElement)) modal.querySelector(".modal__close")?.focus({ preventScroll: true });
+    } else if (opener) {
+      opener.focus({ preventScroll: true });
+      opener = null;
+    }
+  };
+  doc.addEventListener("click", event => {
+    const link = event.target.closest?.('[data-lead-open][href="#zayavka"]');
+    if (link) opener = link;
+  });
+  win.addEventListener("hashchange", sync);
+  new win.MutationObserver(sync).observe(modal, { attributes: true, attributeFilter: ["class"] });
+  sync();
+}
+
+function quickContact(doc) {
+  const observer = doc.defaultView.IntersectionObserver;
+  const hero = doc.querySelector(".hero");
+  const bar = doc.querySelector(".contact-fab");
+  if (!observer || !hero || !bar) return;
+  // Не дублируем кнопки звонка и заявки на первом экране.
+  new observer(([entry]) => { bar.hidden = entry.isIntersecting; }).observe(hero);
+}
+
 export function startField(doc) {
+  modalFocus(doc);
+  quickContact(doc);
   doc.querySelectorAll("[data-estimate]").forEach(estimate);
   doc.querySelectorAll("[data-toolbar]").forEach(toolbar);
   for (const point of doc.querySelectorAll("[data-point]")) {
@@ -51,8 +95,6 @@ export function startField(doc) {
       if (!button) return;
       event.preventDefault();
       button.click();
-      button.focus({preventScroll:true});
-      doc.querySelector(".diagnostic").scrollIntoView?.({block:"center"});
     });
   }
   for (const button of doc.querySelectorAll("[data-copy-sku]")) {
@@ -83,8 +125,10 @@ export function startField(doc) {
       toggle.focus();
     }
   });
-  doc.addEventListener("click", event => {
+  const closeMenuOutsideHeader = event => {
     if (toggle?.checked && !event.target.closest(".site-header")) toggle.checked = false;
-  });
+  };
+  doc.addEventListener("click", closeMenuOutsideHeader);
+  doc.addEventListener("focusin", closeMenuOutsideHeader);
 }
 if (typeof document !== "undefined") startField(document);

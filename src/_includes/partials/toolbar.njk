@@ -1,5 +1,11 @@
-<div class="toolbar" data-toolbar hidden>
+<div class="parts-tools" {% if searchTools %}data-search-toolbar{% else %}data-toolbar hidden{% endif %}>
   <label><input type="checkbox" data-stock-only> Только в наличии</label>
-  <label>Сортировка <select data-sort><option value="initial">По умолчанию</option><option value="asc">Сначала дешевле</option><option value="desc">Сначала дороже</option></select></label>
-  <span role="status"></span>
+  <label><span class="visually-hidden">Сортировка</span>
+    <select data-sort>
+      <option value="initial">По умолчанию</option>
+      <option value="asc">Сначала дешевле</option>
+      <option value="desc">Сначала дороже</option>
+    </select>
+  </label>
+  <span role="status"{% if searchTools %} data-search-count{% endif %}></span>
 </div>

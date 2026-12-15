@@ -141,6 +141,7 @@ function handleAddClick(event) {
   const priceAttr = btn.getAttribute("data-price");
   const holder = btn.closest("[data-product], [data-product-card]");
   const qtyInput = holder?.querySelector("[data-add-qty]");
+  if (qtyInput && !qtyInput.reportValidity()) return;
   addItem({
     slug: btn.getAttribute("data-slug"),
     title: btn.getAttribute("data-title"),
@@ -210,6 +211,7 @@ function renderCartPage(root, catalog) {
   const hasSent = sent && !sent.hidden;
 
   const items = orderItems(cart, catalog);
+  const demo = new Set((root.dataset.demoSlugs || "").split(" "));
   const stale = new Set(cart.items.filter((i) => catalog && !catalog.has(i.slug)).map((i) => i.slug));
 
   empty.hidden = cart.items.length > 0 || Boolean(hasSent);
@@ -223,16 +225,19 @@ function renderCartPage(root, catalog) {
       const title = p?.title ?? item.title;
       const name = p?.url ? make(doc, "a", { href: p.url, text: title }) : make(doc, "span", { text: title });
       const info = make(doc, "div", { class: "cart-item__info" }, make(doc, "strong", {}, name));
-      if (p?.sku) info.append(make(doc, "span", { class: "muted", text: `Арт. ${p.sku}` }));
+      if (p?.sku) info.append(make(doc, "span", { class: "cart-item__sku", text: `Арт. ${p.sku}` }));
+      if (demo.has(item.slug)) info.append(make(doc, "span", { class: "badge badge--demo", text: "Демо" }));
       if (isStale) info.append(make(doc, "span", { class: "cart-item__stale", text: "Товар больше не продаётся" }));
 
       const input = make(doc, "input", { class: "field__input", type: "number", min: "1", max: String(MAX_QTY), inputmode: "numeric", value: String(item.qty), "aria-label": `Количество: ${title}`, "data-qty-input": item.slug });
-      const minus = make(doc, "button", { class: "btn btn--ghost", type: "button", "aria-label": "Меньше", text: "−", "data-qty-step": "-1", "data-slug": item.slug });
-      const plus = make(doc, "button", { class: "btn btn--ghost", type: "button", "aria-label": "Больше", text: "+", "data-qty-step": "1", "data-slug": item.slug });
+      const minus = make(doc, "button", { class: "btn btn--ghost", type: "button", "aria-label": `Меньше: ${title}`, text: "−", "data-qty-step": "-1", "data-slug": item.slug });
+      const plus = make(doc, "button", { class: "btn btn--ghost", type: "button", "aria-label": `Больше: ${title}`, text: "+", "data-qty-step": "1", "data-slug": item.slug });
+      minus.disabled = item.qty <= 1;
+      plus.disabled = item.qty >= MAX_QTY;
       if (isStale) input.disabled = minus.disabled = plus.disabled = true;
       const qty = make(doc, "div", { class: "cart-item__qty" }, minus, input, plus);
 
-      const priceText = isStale ? "" : price === null ? "по запросу" : rubles(price);
+      const priceText = isStale ? "" : price === null ? "" : rubles(price) + " / шт.";
       const sumText = isStale ? "" : price === null ? "по запросу" : rubles(price * item.qty);
       const remove = make(doc, "button", { class: "btn btn--ghost cart-item__remove", type: "button", "data-remove": item.slug, "aria-label": `Удалить: ${title}`, text: "Удалить" });
       return make(
@@ -281,7 +286,21 @@ function syncOrderForm(form, items) {
 }
 
 function bindCartPage(root, catalog) {
-  const rerender = () => renderCartPage(root, catalog);
+  const rerender = () => {
+    const active = root.ownerDocument.activeElement;
+    const row = active?.closest("[data-cart-item]");
+    const rows = root.querySelector("[data-cart-rows]");
+    const position = row ? Array.from(rows.children).indexOf(row) : -1;
+    renderCartPage(root, catalog);
+    if (position === -1) return;
+    const same = Array.from(rows.children).find(item => item.dataset.cartItem === row.dataset.cartItem);
+    const next = rows.children[position] || rows.lastElementChild;
+    const step = active.dataset.qtyStep;
+    const focus = same
+      ? (step && same.querySelector(`[data-qty-step="${step}"]:enabled`)) || same.querySelector("[data-qty-input]")
+      : next?.querySelector("[data-remove]") || root.querySelector("[data-cart-empty] a");
+    focus?.focus({ preventScroll: true });
+  };
   root.addEventListener("click", (e) => {
     const remove = e.target.closest?.("[data-remove]");
     if (remove) return void removeItem(remove.getAttribute("data-remove"));
@@ -294,7 +313,12 @@ function bindCartPage(root, catalog) {
   });
   root.addEventListener("change", (e) => {
     const input = e.target.closest?.("[data-qty-input]");
-    if (input) setQty(input.getAttribute("data-qty-input"), input.value);
+    if (!input) return;
+    if (!input.value || !input.validity.valid) {
+      input.value = input.defaultValue;
+      return;
+    }
+    setQty(input.getAttribute("data-qty-input"), input.value);
   });
   onChange(rerender);
   rerender();
@@ -326,6 +350,22 @@ export function init() {
   const win = globalThis.window;
   if (!win || !globalThis.document) return;
   updateCounter();
+  // field.js обрабатывает копирование при наличии Clipboard API.
+  const copy = win.document.querySelector("[data-copy-sku]");
+  if (copy && !win.navigator.clipboard) {
+    copy.hidden = false;
+    copy.addEventListener("click", () => {
+      const line = copy.previousElementSibling.firstChild;
+      const start = line.textContent.indexOf(copy.dataset.copySku);
+      if (start === -1) return;
+      const selection = win.getSelection();
+      selection.setBaseAndExtent(line, start, line, start + copy.dataset.copySku.length);
+      copy.textContent = "Скопируйте вручную";
+    });
+  }
+  win.addEventListener("pageshow", (event) => {
+    if (event.persisted) emit();
+  });
   win.addEventListener("storage", (e) => {
     if (e.key === null || e.key === STORAGE_KEY) emit();
   });

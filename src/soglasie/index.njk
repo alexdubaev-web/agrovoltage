@@ -1,22 +1,19 @@
 ---
 layout: layouts/base.njk
 ---
-{#- Документ из src/content/pages/consent.md. -#}
-{%- set doc = collections.pages | findBySlug("consent") %}
-<article>
-  <section class="page-head">
-    <div class="container">
-      <h1>{{ doc.data.title }}</h1>
-      {%- if doc.data.lead %}
-      <p class="lead">{{ doc.data.lead }}</p>
-      {%- endif %}
-    </div>
-  </section>
-  <div class="section section--tight">
-    <div class="container">
-      <div class="prose doc-body doc-body--legal plane">
-        {{ doc.content | safe }}
-      </div>
-    </div>
+{%- from "partials/icon.njk" import icon -%}
+{%- set doc = collections.pages | findBySlug("consent") -%}
+<article class="journal journal-legal">
+  <header class="container journal-intro">
+    <h1>{{ doc.data.title }}</h1>
+    {% if doc.data.lead %}<p class="lead">{{ doc.data.lead }}</p>{% endif %}
+  </header>
+  <div class="container journal-reading">
+    <div class="prose doc-body doc-body--legal">{{ doc.content | safe }}</div>
+    <nav class="journal-nav" aria-label="Документы сайта">
+      <a href="/politika-konfidencialnosti/">Политика конфиденциальности</a>
+      <a href="/soglasie/" aria-current="page">Согласие на обработку данных</a>
+      <a href="/kontakty/">Контакты {{ icon("arrow") }}</a>
+    </nav>
   </div>
 </article>

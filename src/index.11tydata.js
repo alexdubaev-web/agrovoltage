@@ -43,11 +43,12 @@ function symptoms(services) {
         serviceTitle: svc?.data.title || "",
         serviceUrl: svc?.url || "/uslugi/",
         price: priceFrom(svc?.data.priceFrom),
+        demo: Boolean(svc?.data.demo),
       };
     });
 }
 
-// Первые пять карточек повторяют композицию ночного макета.
+// Общий порядок направлений в списке и разметке ItemList.
 function mainServices() {
   const services = serviceGroups().flatMap((group) => group.items);
   const featured = ["diagnostika-elektriki", "remont-provodki-i-zhgutov", "remont-generatorov-i-starterov",

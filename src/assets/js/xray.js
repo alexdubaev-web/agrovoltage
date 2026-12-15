@@ -23,6 +23,8 @@ export function initXray(win = window) {
 
   const dot = root.querySelector("[data-xray-fault]");
   const card = doc.querySelector("[data-xray-card]");
+  const faultTitle = card?.querySelector("[data-fault-title]");
+  const demo = card?.querySelector("[data-fault-demo]");
   const hint = card?.querySelector("[data-xray-hint]");
   const service = card?.querySelector("[data-xray-service]");
   const price = card?.querySelector("[data-xray-price]");
@@ -62,6 +64,7 @@ export function initXray(win = window) {
   let fadeTimer = 0;
   function select(btn) {
     markReady();
+    updatePicker(btn);
     const system = btn.dataset.system;
     for (const b of buttons) {
       b.setAttribute("aria-pressed", String(b === btn));
@@ -89,13 +92,18 @@ export function initXray(win = window) {
       dot.style.top = `${next.dataset.y}%`;
       dot.dataset.tone = next.dataset.tone || "fault";
     }
+    if (faultTitle) faultTitle.textContent = btn.textContent.trim();
+    if (demo) demo.hidden = btn.dataset.demo !== "true";
     if (hint) hint.textContent = btn.dataset.hint || "";
     if (service) {
       service.textContent = btn.dataset.service || "";
       service.setAttribute("href", btn.dataset.serviceUrl || "/uslugi/");
     }
     if (price) price.textContent = btn.dataset.price || "по запросу";
-    if (cta) cta.dataset.service = btn.dataset.service || "";
+    if (cta) {
+      cta.dataset.service = btn.dataset.service || "";
+      cta.dataset.message = [btn.dataset.service, btn.textContent.trim()].filter(Boolean).join(" — ");
+    }
   }
 
   // До 1024 px карточка причины стоит под трактором и после нажатия на узел может оказаться за краем
@@ -117,30 +125,56 @@ export function initXray(win = window) {
   }
 
   const list = buttons[0].closest("ul") || root;
-  list.addEventListener("click", (e) => {
-    const btn = e.target.closest?.("[data-xray-symptom]");
-    if (btn && buttons.includes(btn)) select(btn);
-  });
+  const picker = list.closest("details");
+  const trigger = picker?.querySelector("summary");
+  const label = trigger?.querySelector("span");
   const panel = root.closest(".diagnostic");
+  const points = doc.querySelectorAll("[data-point]");
+
+  function updatePicker(btn) {
+    if (label) label.textContent = btn.textContent.trim();
+    for (const point of points) {
+      point.setAttribute("aria-expanded", String(!panel?.hidden && point.dataset.point === btn.dataset.system));
+    }
+  }
+
+  if (picker) {
+    picker.addEventListener("toggle", () => {
+      if (picker.open) list.scrollIntoView?.({ block: "nearest" });
+    });
+    picker.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        picker.open = false;
+        trigger.focus();
+      }
+    });
+    doc.addEventListener("click", event => {
+      if (!picker.contains(event.target)) picker.open = false;
+    });
+    picker.addEventListener("focusout", event => {
+      if (event.relatedTarget && !picker.contains(event.relatedTarget)) picker.open = false;
+    });
+  }
   if (panel) {
-    for (const btn of buttons) {
+    for (const btn of [...buttons, ...points]) {
       btn.setAttribute("aria-controls", panel.id);
       btn.setAttribute("aria-expanded", "false");
     }
-    const show = (visible) => {
-      panel.hidden = !visible;
-      for (const btn of buttons) btn.setAttribute("aria-expanded", String(visible && btn.getAttribute("aria-pressed") === "true"));
-    };
-    list.addEventListener("click", (e) => {
-      if (!e.target.closest?.("[data-xray-symptom]")) return;
-      show(true);
-      panel.scrollIntoView?.({ block: "nearest" });
-    });
     panel.querySelector(".diagnostic-close").addEventListener("click", () => {
-      show(false);
-      buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.focus();
+      panel.hidden = true;
+      for (const btn of [...buttons, ...points]) btn.setAttribute("aria-expanded", "false");
+      trigger?.focus();
     });
   }
+  list.addEventListener("click", (e) => {
+    const btn = e.target.closest?.("[data-xray-symptom]");
+    if (!buttons.includes(btn)) return;
+    if (picker) picker.open = false;
+    if (panel) panel.hidden = false;
+    select(btn);
+    panel?.focus({ preventScroll: true });
+    panel?.scrollIntoView?.({ block: "center" });
+  });
   // Наведение или фокус на симптомах — повод подгрузить варианты заранее.
   list.addEventListener("pointerover", markReady, { once: true });
   list.addEventListener("focusin", markReady, { once: true });
