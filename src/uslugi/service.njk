@@ -8,6 +8,7 @@ pagination:
 {#- Страница услуги, порядок блоков по истории 9: признаки, диагностика, работы, этапы, модели,
     FAQ, цены с «Записаться», форма. id блоков — контракт tests/pages.test.mjs. -#}
 {%- from "partials/icon.njk" import icon -%}
+{%- from "partials/service-prices.njk" import servicePrice, labor, travel with context -%}
 {%- set s = service.data -%}
 {%- set action = "Узнать стоимость" if s.customOrder else "Записаться" -%}
 <article class="service-page">
@@ -17,8 +18,8 @@ pagination:
         <h1>{{ s.title }} John Deere</h1>
         <p class="lead">{{ s.summary }}</p>
         <p class="page-head__price">
-          <span class="page-head__price-value">{% if s.priceFrom %}от {{ s.priceFrom | price }}{% else %}Цена по запросу{% endif %}</span>
-          <span class="page-head__price-note">{{ "стоимость зависит от комплектации машины" if s.customOrder else "точную сумму называем после диагностики" }}</span>
+          <span class="page-head__price-value">{{ servicePrice(s, "Цена по запросу") }}</span>
+          <span class="page-head__price-note">{% if s.group == "field" %}{{ labor() }}{% else %}{{ "стоимость зависит от комплектации машины" if s.customOrder else "точную сумму называем после диагностики" }}{% endif %}</span>
           {%- if s.demo %} <span class="badge badge--demo">Демо</span>{% endif %}
         </p>
         <div class="actions">
@@ -123,7 +124,7 @@ pagination:
     <div class="container">
       <div class="section__head">
         <h2 id="ceny-title">Цены на работы</h2>
-        <p class="section__note">Стоимость согласуем до начала работ.</p>
+        <p class="section__note">{{ labor() }}. Стоимость согласуем до начала работ.</p>
       </div>
       {%- for group in s.prices %}
       <div class="price-group">
@@ -131,6 +132,13 @@ pagination:
         <table class="price-table">
           <thead><tr><th scope="col">Работа</th><th scope="col">Цена</th><th scope="col"><span class="visually-hidden">Запись</span></th></tr></thead>
           <tbody>
+            {%- if s.group == "field" and loop.first %}
+            <tr>
+              <td data-label="Работа">Выезд к машине</td>
+              <td data-label="Цена">{{ travel() }}</td>
+              <td><a class="btn btn--primary" href="#zayavka" data-lead-open data-service="{{ s.title }}" data-message="Нужен выезд к машине">Записаться</a></td>
+            </tr>
+            {%- endif %}
             {%- for item in group.items %}
             <tr>
               <td data-label="Работа">{{ item.name }}</td>

@@ -7,6 +7,7 @@ pagination:
 ---
 {#- Статья: колонка текста 72 знака, связанные услуги строками, форма. -#}
 {%- from "partials/icon.njk" import icon -%}
+{%- from "partials/service-prices.njk" import servicePrice with context -%}
 {%- set a = article.data -%}
 <article class="post">
   <div class="page-head">
@@ -39,7 +40,7 @@ pagination:
             <a class="service-row__link" href="{{ item.url }}">{{ item.data.title }}</a>
             <span class="service-row__summary">{{ item.data.summary }}</span>
           </span>
-          <span class="service-row__price">{% if item.data.priceFrom %}от {{ item.data.priceFrom | price }}{% else %}по запросу{% endif %}</span>
+          <span class="service-row__price">{{ servicePrice(item.data) }}</span>
           <span class="btn-round" aria-hidden="true">{{ icon("arrow") }}</span>
         </li>
         {%- endeach %}

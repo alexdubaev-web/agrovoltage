@@ -77,6 +77,22 @@ describe("страницы услуг", () => {
   });
 });
 
+test("тариф выезда за километр и нормо-час с включённым НДС", () => {
+  const rates = "Выезд — 35 ₽/км. Нормо-час работы — 3 500 ₽ с НДС 5%.";
+  assert.equal(text(page("/").querySelector("#vyezd p")), rates);
+  assert.equal(text(page("/uslugi").querySelector(".page-head .note")), rates);
+  for (const url of ["/uslugi", "/regiony/stavropolskij-kraj", "/regiony/krasnodarskij-kraj"]) {
+    const row = page(url).querySelector('a[href="/uslugi/vyezd-v-pole/"].service-row__link').closest(".service-row");
+    assert.equal(text(row.querySelector(".service-row__price")), "35 ₽/км");
+  }
+  const field = page("/uslugi/vyezd-v-pole");
+  assert.equal(text(field.querySelector(".page-head__price-value")), "35 ₽/км");
+  assert.equal(text(field.querySelector("#ceny tbody tr td:nth-child(2)")), "35 ₽/км");
+  for (const slug of SERVICES) {
+    assert.match(text(page("/uslugi/" + slug).querySelector("#ceny .section__note")), /Нормо-час работы — 3 500 ₽ с НДС 5%/);
+  }
+});
+
 describe("/uslugi/", () => {
   test("строки услуг по группам как на главной, цена «от» или «по запросу», ItemList", () => {
     const doc = page("/uslugi");

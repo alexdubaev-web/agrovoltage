@@ -1,0 +1,9 @@
+{% macro travel() -%}{{ settings.travelPerKm | price }}/км{%- endmacro %}
+{% macro labor() -%}Нормо-час работы — {{ settings.laborPerHour | price }} с НДС {{ settings.laborVatPercent }}%{%- endmacro %}
+{% macro rates() -%}Выезд — {{ travel() }}. {{ labor() }}.{%- endmacro %}
+{% macro servicePrice(s, fallback = "по запросу") -%}
+  {%- if s.group == "field" -%}{{ travel() }}
+  {%- elif s.priceFrom -%}от {{ s.priceFrom | price }}
+  {%- else -%}{{ fallback }}
+  {%- endif -%}
+{%- endmacro %}

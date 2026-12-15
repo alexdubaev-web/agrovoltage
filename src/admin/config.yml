@@ -388,6 +388,9 @@ collections:
           - { label: Ссылка на MAX, name: maxUrl, widget: string, pattern: ['^(\[.+\]|https://.+)$', 'Ссылка, начинается с https://'] }
           - { label: Адрес, name: address, widget: string }
           - { label: Часы работы, name: hours, widget: string }
+          - { label: 'Выезд, ₽/км', name: travelPerKm, widget: number, value_type: int, min: 0 }
+          - { label: 'Нормо-час работы с НДС, ₽', name: laborPerHour, widget: number, value_type: int, min: 0 }
+          - { label: 'НДС в стоимости нормо-часа, %', name: laborVatPercent, widget: number, value_type: int, min: 0, max: 100 }
           - { label: Регионы работы, name: regions, widget: list, min: 1 }
           - label: Реквизиты
             name: legal

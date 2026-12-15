@@ -6,6 +6,7 @@ bodyClass: page-home
 {#- Главная по макету B (docs/mockups/home-*-b-xray.png). Данные первого экрана, групп услуг
     и запчастей готовит src/index.11tydata.js. Поведение «рентгена» — src/assets/js/xray.js. -#}
 {%- from "partials/icon.njk" import icon -%}
+{%- from "partials/service-prices.njk" import servicePrice, rates with context -%}
 {%- set home = collections.pages | findBySlug("home") -%}
 {%- set h = home.data -%}
 {%- set first = heroSymptoms[0] -%}
@@ -118,7 +119,7 @@ bodyClass: page-home
               {%- if s.data.demo %}<span class="badge badge--demo service-row__demo">Демо</span>{% endif %}
               <span class="service-row__summary">{{ s.data.summary }}</span>
             </span>
-            <span class="service-row__price">{% if s.data.priceFrom %}от {{ s.data.priceFrom | price }}{% else %}по запросу{% endif %}</span>
+            <span class="service-row__price">{{ servicePrice(s.data) }}</span>
             <span class="btn-round" aria-hidden="true">{{ icon("arrow") }}</span>
           </li>
           {%- endeach %}
@@ -157,7 +158,7 @@ bodyClass: page-home
   {%- endif %}
   <div class="container photo-band__inner">
     <h2 id="vyezd-title">Выезжаем к технике</h2>
-    <p>Если машину нельзя везти, приедем в хозяйство или в поле.</p>
+    <p>{{ rates() }}</p>
     <a class="btn btn--primary" href="#zayavka" data-lead-open data-service="{{ fieldService.data.title if fieldService else 'Выезд мастера' }}">Вызвать мастера</a>
   </div>
 </section>

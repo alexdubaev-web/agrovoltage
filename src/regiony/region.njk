@@ -7,6 +7,7 @@ pagination:
 ---
 {#- Страница края: край в H1 и title (история 11), населённые пункты, услуги строками, FAQ, форма. -#}
 {%- from "partials/icon.njk" import icon -%}
+{%- from "partials/service-prices.njk" import servicePrice with context -%}
 {%- set r = region.data -%}
 <article>
   <section class="page-head">
@@ -44,7 +45,7 @@ pagination:
             {% if item.data.demo %}<span class="badge badge--demo service-row__demo">Демо</span>{% endif %}
               <span class="service-row__summary">{{ item.data.summary }}</span>
           </span>
-          <span class="service-row__price">{% if item.data.priceFrom %}от {{ item.data.priceFrom | price }}{% else %}по запросу{% endif %}</span>
+          <span class="service-row__price">{{ servicePrice(item.data) }}</span>
           <span class="btn-round" aria-hidden="true">{{ icon("arrow") }}</span>
         </li>
         {%- endeach %}
