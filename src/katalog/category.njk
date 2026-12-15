@@ -17,6 +17,7 @@ permalink: "{{ category.url }}"
   <div class="container">
     {%- if categoryProducts.length %}
     {%- set cardHeading = "h2" %}
+    {% include "partials/toolbar.njk" %}
     <div class="grid-products">
       {#- asyncEach: в карточке асинхронный шорткод image, обычный for теряет его вывод. #}
       {%- asyncEach product in categoryProducts %}

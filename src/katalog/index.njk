@@ -59,6 +59,7 @@ seo:
   <div class="container">
     {%- if collections.products.length %}
     <h2 id="tovary-title">Все товары</h2>
+    {% include "partials/toolbar.njk" %}
     <div class="grid-products">
       {#- asyncEach: в карточке асинхронный шорткод image, обычный for теряет его вывод. #}
       {%- asyncEach product in collections.products %}

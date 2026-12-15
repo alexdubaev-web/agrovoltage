@@ -16,7 +16,7 @@
     </nav>
     {% if "/katalog/" | pageExists(collections.all) %}
     <form class="parts-find" action="/katalog/" role="search">
-      <input type="search" name="q" placeholder="Поиск запчастей" aria-label="Поиск запчастей по артикулу, названию или модели" required>
+      <input type="search" name="q" placeholder="Поиск запчастей" autocomplete="off" aria-label="Поиск запчастей по артикулу, названию или модели" required>
       <button aria-label="Найти запчасти">{{ icon("search") }}</button>
     </form>
     {% endif %}

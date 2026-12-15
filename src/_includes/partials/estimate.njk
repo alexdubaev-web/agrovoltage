@@ -1,0 +1,16 @@
+{%- from "partials/service-prices.njk" import rates with context -%}
+<section class="estimate" id="vyezd" aria-labelledby="estimate-title">
+  <div class="container estimate__grid">
+    <div>
+      <h2 id="estimate-title">Сколько стоит выезд?</h2>
+      <p>{{ rates() }}</p>
+      <a href="/uslugi/vyezd-v-pole/">Подробнее о выезде в поле</a>
+    </div>
+    <div class="estimate__body" data-estimate data-travel="{{ settings.travelPerKm }}" data-hour="{{ settings.laborPerHour }}" hidden>
+      <label>Оплачиваемый путь, км<input type="number" step="any" min="0" inputmode="decimal" value="50" data-km></label>
+      <label>Работа, нормо-часы<input type="number" step="any" min="0" inputmode="decimal" value="1" data-hours></label>
+      <div class="estimate__sum">Ориентировочно <output aria-live="polite"></output></div>
+      <small>Без запчастей. Километраж и объём работ согласуем до выезда.</small>
+    </div>
+  </div>
+</section>

@@ -57,6 +57,7 @@ function card(doc, item) {
     media,
     make(doc, "h3", {}, make(doc, "a", { href: item.url, text: item.title })),
     make(doc, "p", { class: "muted", text: `Арт. ${item.sku}` }),
+    ...(item.image && item.compatibility?.length ? [make(doc, "p", { class: "muted", text: item.compatibility.join(" · ") })] : []),
     make(doc, "p", { class: "product-card__price", text: price === null ? "по запросу" : rubles(price) }),
     make(doc, "p", { class: "product-card__stock", text: item.inStock ? "В наличии" : "Под заказ" }),
     buy,

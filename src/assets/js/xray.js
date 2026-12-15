@@ -63,7 +63,10 @@ export function initXray(win = window) {
   function select(btn) {
     markReady();
     const system = btn.dataset.system;
-    for (const b of buttons) b.setAttribute("aria-pressed", String(b === btn));
+    for (const b of buttons) {
+      b.setAttribute("aria-pressed", String(b === btn));
+      if (panel && !panel.hidden) b.setAttribute("aria-expanded", String(b === btn));
+    }
     for (const b of nodeButtons) b.setAttribute("aria-pressed", String(b.dataset.system === system));
     const prev = variants.find((v) => v.classList.contains("is-active"));
     const next = variants.find((v) => v.dataset.xrayVariant === system);
@@ -133,7 +136,6 @@ export function initXray(win = window) {
       show(true);
       panel.scrollIntoView?.({ block: "nearest" });
     });
-    root.addEventListener("click", () => show(true));
     panel.querySelector(".diagnostic-close").addEventListener("click", () => {
       show(false);
       buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.focus();
