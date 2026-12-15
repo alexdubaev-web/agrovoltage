@@ -3,7 +3,7 @@ layout: layouts/base.njk
 permalink: /
 bodyClass: page-home
 ---
-{#- Главная по макету B (docs/mockups/home-*-b-xray.png). Данные первого экрана, групп услуг
+{#- Ночная главная. Данные первого экрана, групп услуг
     и запчастей готовит src/index.11tydata.js. Поведение «рентгена» — src/assets/js/xray.js. -#}
 {%- from "partials/icon.njk" import icon -%}
 {%- from "partials/service-prices.njk" import servicePrice, rates with context -%}
@@ -12,17 +12,32 @@ bodyClass: page-home
 {%- set first = heroSymptoms[0] -%}
 {#- sizes по замеру ширины сцены: 769–1023 — во всю ширину контейнера, с 1024 — около 64vw, с 1440 — 900 px. -#}
 {%- set xraySizes = "(min-width: 1440px) 900px, (min-width: 1024px) 64vw, (min-width: 769px) calc(100vw - 48px), 100vw" -%}
-<section class="hero" aria-labelledby="hero-title">
-  <div class="container hero__grid">
-    <div class="hero__text">
-      <h1 id="hero-title">{{ h.hero.title }}</h1>
-      <p class="hero__lead">{{ h.hero.lead }}</p>
+<section class="hero night-hero" style="--scene: url('{{ h.hero.image }}')" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="night-copy">
+      <h1 id="hero-title"><span>{{ h.hero.title }}</span> <span class="hero__lead">{{ h.hero.lead }}</span></h1>
       <div class="hero__actions">
         <a class="btn btn--primary" href="#zayavka" data-lead-open>Оставить заявку</a>
         <a class="btn btn--ghost" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}Позвонить</a>
       </div>
     </div>
 
+  </div>
+</section>
+<div class="night-service">
+  <div class="container">
+    {%- if heroSymptoms.length %}
+    <div class="night-ask">
+      <h2 id="xray-ask">Что случилось?</h2>
+      <ul class="symptoms" role="list" aria-labelledby="xray-ask">
+        {%- for s in heroSymptoms %}
+        <li><a class="symptom" href="{{ s.serviceUrl }}" data-xray-symptom data-system="{{ s.system }}" data-hint="{{ s.hint }}" data-service="{{ s.serviceTitle }}" data-service-url="{{ s.serviceUrl }}" data-price="{{ s.price }}">{{ icon(s.system, "symptom__icon") }}<span class="symptom__label">{{ s.label }}</span><span class="symptom__mark">{{ icon("check") }}</span></a></li>
+        {%- endfor %}
+      </ul>
+    </div>
+
+    <div class="diagnostic" id="diagnostic" hidden>
+      <button type="button" class="diagnostic-close" aria-label="Закрыть диагностику">{{ icon("close") }}</button>
     <div class="xray" data-xray data-active="{{ xray.active }}">
       <div class="xray__stage">
         {#- База видна всегда; поверх неё — прозрачные слои подсветки по системам (история 19). -#}
@@ -49,16 +64,6 @@ bodyClass: page-home
       </div>
     </div>
 
-    {%- if heroSymptoms.length %}
-    <div class="hero__ask">
-      <p class="hero__ask-title" id="xray-ask">Что случилось?</p>
-      <ul class="symptoms" role="list" aria-labelledby="xray-ask">
-        {%- for s in heroSymptoms %}
-        <li><a class="symptom" href="{{ s.serviceUrl }}" data-xray-symptom data-system="{{ s.system }}" data-hint="{{ s.hint }}" data-service="{{ s.serviceTitle }}" data-service-url="{{ s.serviceUrl }}" data-price="{{ s.price }}">{{ icon(s.system, "symptom__icon") }}<span class="symptom__label">{{ s.label }}</span><span class="symptom__mark">{{ icon("check") }}</span></a></li>
-        {%- endfor %}
-      </ul>
-    </div>
-
     <div class="xray-card" data-xray-card aria-live="polite">
       <span class="xray-card__icon">{{ icon("gear") }}</span>
       <div class="xray-card__body">
@@ -77,60 +82,29 @@ bodyClass: page-home
       </div>
       <a class="btn btn--primary xray-card__cta" href="#zayavka" data-lead-open data-service="{{ first.serviceTitle }}" data-xray-cta>Записаться</a>
     </div>
+    </div>
     {%- endif %}
   </div>
-</section>
-
-{%- if homeProducts.length %}
-<section class="section" id="zapchasti" aria-labelledby="zapchasti-title">
-  <div class="container">
-    <div class="section__head">
-      <h2 id="zapchasti-title">Запчасти в наличии</h2>
-      {%- if "/katalog/" | pageExists(collections.all) %}<a class="section__more" href="/katalog/">Весь каталог</a>{% endif %}
-    </div>
-    <div class="grid-products grid-products--row">
-      {#- Карточка каталога; asyncEach — в ней асинхронный шорткод image. #}
-      {%- set cardSizes = "(min-width: 1100px) 128px, (min-width: 769px) 22vw, 45vw" %}
-      {%- asyncEach product in homeProducts %}
-      {% include "./katalog/_product-card.html" %}
-      {%- endeach %}
-    </div>
-  </div>
-</section>
-{%- endif %}
-
-{%- if serviceGroups.length %}
-<section class="section" id="uslugi" aria-labelledby="uslugi-title">
+{%- if mainServices.length %}
+<section id="uslugi" aria-labelledby="uslugi-title">
   <div class="container">
     <div class="section__head">
       <h2 id="uslugi-title">Услуги</h2>
-      {%- if "/uslugi/" | pageExists(collections.all) %}<a class="section__more" href="/uslugi/">Все услуги и цены</a>{% endif %}
+      <a class="section__more" href="/uslugi/">Все услуги и цены</a>
     </div>
-    <div class="service-list">
-      {%- asyncEach g in serviceGroups %}
-      <div class="service-group">
-        <h3 class="service-group__title">{{ icon(g.icon) }}{{ g.name }}</h3>
-        <ul class="service-group__rows" role="list">
-          {%- asyncEach s in g.items %}
-          <li class="service-row">
-            <span class="service-row__media">{% if s.data.image %}{% image s.data.image, s.data.title, "(min-width: 769px) 136px, 112px" %}{% endif %}</span>
-            <span class="service-row__text">
-              <a class="service-row__link" href="{{ s.url }}">{{ s.data.title }}</a>
-              {%- if s.data.demo %}<span class="badge badge--demo service-row__demo">Демо</span>{% endif %}
-              <span class="service-row__summary">{{ s.data.summary }}</span>
-            </span>
-            <span class="service-row__price">{{ servicePrice(s.data) }}</span>
-            <span class="btn-round" aria-hidden="true">{{ icon("arrow") }}</span>
-          </li>
-          {%- endeach %}
-        </ul>
-      </div>
-      {%- endeach %}
-    </div>
+    <ul class="service-list night-grid" role="list">
+      {% for s in mainServices %}
+      <li class="service-row night-tile" data-service-id="{{ s.slug }}">
+        <span class="night-photo"{% if s.data.image %} style="--cover:url('{{ s.data.image }}')"{% endif %}></span>
+        {% if s.data.demo %}<span class="badge badge--demo">Демо</span>{% endif %}
+        <a class="service-row__link" href="{{ s.url }}">{{ s.data.title }}</a>
+        <span class="service-row__price">{{ servicePrice(s.data) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
   </div>
 </section>
 {%- endif %}
-
 {%- if h.steps and h.steps.length %}
 <section class="section" id="etapy" aria-labelledby="etapy-title">
   <div class="container">
@@ -138,11 +112,11 @@ bodyClass: page-home
     <ol class="steps">
       {%- for step in h.steps %}
       {%- set parts = step.split(": ") %}
-      <li class="steps__item">
+      <li class="steps__item">{{ icon(["request", "ecu", "agreement", "tools"][loop.index0] or "check") }}
         <span class="steps__num" aria-hidden="true">{{ "0" if loop.index < 10 }}{{ loop.index }}</span>
         <span class="steps__body">
           <span class="steps__title">{{ parts[0] }}</span>
-          {%- if parts.length > 1 %}<span class="steps__text">{{ parts.slice(1).join(": ") }}</span>{% endif %}
+          {%- if parts.length > 1 %}<span class="visually-hidden">{{ parts.slice(1).join(": ") }}</span>{% endif %}
         </span>
       </li>
       {%- endfor %}
@@ -151,36 +125,33 @@ bodyClass: page-home
 </section>
 {%- endif %}
 
-{%- set fieldService = collections.services | findBySlug("vyezd-v-pole") %}
-<section class="photo-band" id="vyezd" aria-labelledby="vyezd-title">
-  {%- if h.hero.image %}
-  <div class="photo-band__media">{% image h.hero.image, "Мастер с ноутбуком проверяет трактор в поле", "100vw" %}</div>
-  {%- endif %}
-  <div class="container photo-band__inner">
-    <h2 id="vyezd-title">Выезжаем к технике</h2>
+  <div class="container trip" id="vyezd">
     <p>{{ rates() }}</p>
-    <a class="btn btn--primary" href="#zayavka" data-lead-open data-service="{{ fieldService.data.title if fieldService else 'Выезд мастера' }}">Вызвать мастера</a>
+    <a href="/uslugi/vyezd-v-pole/">Выезд в поле {{ icon("arrow") }}</a>
+  </div>
+</div>
+{%- if homeProducts.length %}
+<section class="section" id="zapchasti" aria-labelledby="zapchasti-title">
+  <div class="container">
+    <div class="section__head">
+      <h2 id="zapchasti-title">Запчасти</h2>
+      {%- if "/katalog/" | pageExists(collections.all) %}<a class="section__more" href="/katalog/">Весь каталог</a>{% endif %}
+    </div>
+    <div class="grid-products grid-products--row">
+      {#- Карточка каталога; asyncEach — в ней асинхронный шорткод image. #}
+      {%- set cardSizes = "(min-width: 1100px) 300px, (min-width: 769px) 22vw, 45vw" %}
+      {%- asyncEach product in homeProducts %}
+      {% include "./katalog/_product-card.html" %}
+      {%- endeach %}
+    </div>
   </div>
 </section>
-
+{%- endif %}
 
 {%- set latest = collections.articles.slice(0, 3) %}
 {%- if (h.faq and h.faq.length) or latest.length %}
 <div class="section split">
   <div class="container split__grid">
-    {%- if h.faq and h.faq.length %}
-    <section id="faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">Частые вопросы</h2>
-      <div class="faq">
-        {%- for item in h.faq %}
-        <details>
-          <summary>{{ item.q }}{{ icon("chevron", "faq__chevron") }}</summary>
-          <div class="faq__answer"><p>{{ item.a }}</p></div>
-        </details>
-        {%- endfor %}
-      </div>
-    </section>
-    {%- endif %}
     {%- if latest.length %}
     <section id="stati" aria-labelledby="stati-title">
       <div class="section__head">
@@ -199,6 +170,19 @@ bodyClass: page-home
       </div>
     </section>
     {%- endif %}
+    {%- if h.faq and h.faq.length %}
+    <section id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Частые вопросы</h2>
+      <div class="faq">
+        {%- for item in h.faq %}
+        <details>
+          <summary>{{ item.q }}{{ icon("chevron", "faq__chevron") }}</summary>
+          <div class="faq__answer"><p>{{ item.a }}</p></div>
+        </details>
+        {%- endfor %}
+      </div>
+    </section>
+    {%- endif %}
   </div>
 </div>
 {%- endif %}
@@ -206,7 +190,7 @@ bodyClass: page-home
 <section class="contact-band" id="forma" aria-labelledby="forma-title">
   <div class="container contact-band__inner">
     <div class="contact-band__head">
-      <h2 id="forma-title">Обсудим вашу задачу</h2>
+      <h2 id="forma-title">Вернём технику в работу</h2>
       <a class="contact-band__phone" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}{{ settings.phone }}</a>
     </div>
     {% set leadForm = { type: "callback", id: "home", variant: "inline", messageLabel: "Комментарий" } %}

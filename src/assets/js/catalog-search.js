@@ -1,11 +1,11 @@
 // Поиск по каталогу без сервера: /katalog/index.json → [{slug,title,sku,category,price,inStock,url,image}].
-// Ищет по названию и артикулу, регистр и «ё» не важны, слова запроса должны встретиться все.
+// Ищет по названию, модели и артикулу, регистр и «ё» не важны, слова запроса должны встретиться все.
 
 const INDEX_URL = "/katalog/index.json";
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/ё/g, "е").trim();
 // Артикул сравниваем без пробелов, дефисов и точек: «agv t 0101» найдёт «AGV-T-0101».
-const compact = (s) => norm(s).replace(/[\s\-_.\/]+/g, "");
+const compact = (s) => norm(s).replace(/а/g, "a").replace(/[\s\-_.\/]+/g, "");
 
 export function searchCatalog(items, query) {
   const words = norm(query).split(/\s+/).filter(Boolean);
@@ -14,7 +14,12 @@ export function searchCatalog(items, query) {
     const title = norm(item.title);
     const sku = norm(item.sku);
     const skuCompact = compact(item.sku);
-    return words.every((w) => title.includes(w) || sku.includes(w) || skuCompact.includes(compact(w)));
+    const models = (item.compatibility || []).map((model) => compact(model).replace("johndeere", "jd"));
+    return words.every((w) => {
+      const key = compact(w);
+      return key && (title.includes(w) || sku.includes(w) || skuCompact.includes(key) ||
+        models.some((m) => m.includes(key) || m.replace("jd", "johndeere").includes(key)));
+    });
   });
 }
 
@@ -34,7 +39,7 @@ function make(doc, tag, props = {}, ...children) {
 function card(doc, item) {
   const media = make(doc, "a", { class: "product-card__media", href: item.url, tabindex: "-1", "aria-hidden": "true" });
   if (item.image) media.append(make(doc, "img", { src: item.image, alt: "", loading: "lazy", decoding: "async" }));
-  else media.append(make(doc, "span", { class: "product-ph", "aria-hidden": "true" }));
+  else media.append(make(doc, "span", { class: "product-ph", "aria-hidden": "true", text: (item.compatibility || []).join(" · ") }));
   const price = typeof item.price === "number" ? item.price : null;
   const buy = make(doc, "button", {
     class: "btn btn--primary",
@@ -102,6 +107,7 @@ export function initCatalogSearch(doc = globalThis.document) {
       if (q) {
         input.value = q;
         run();
+        form.scrollIntoView?.({ block: "start" });
       }
     })
     .catch(() => {

@@ -7,6 +7,7 @@ export default {
         slug: p.slug,
         title: p.data.title,
         sku: p.data.sku,
+        compatibility: p.data.compatibility || [],
         category: p.data.category,
         price: typeof p.data.price === "number" ? p.data.price : null,
         inStock: p.data.inStock === true,

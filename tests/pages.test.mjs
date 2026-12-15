@@ -109,7 +109,10 @@ describe("/uslugi/", () => {
     assert.ok(prices.some((p) => /^от 2.?500 ₽$/.test(p)), prices.join("|"));
     assert.ok(prices.includes("по запросу"));
     assert.ok(ldTypes(doc).includes("ItemList"));
-    for (const [url, expected] of [["/", MAIN_SERVICES], ["/uslugi", SERVICES]]) {
+    const homeOrder = ["diagnostika-elektriki", "remont-provodki-i-zhgutov", "remont-generatorov-i-starterov",
+      "diagnostika-i-remont-kondicionerov", "remont-elektriki", "izgotovlenie-zhgutov",
+      "remont-blokov-upravleniya", "ustanovka-kondicionera"];
+    for (const [url, expected] of [["/", homeOrder], ["/uslugi", SERVICES]]) {
       const list = page(url);
       const links = [...list.querySelectorAll(".service-list .service-row__link")];
       assert.deepEqual(links.map((a) => a.getAttribute("href")), expected.map((slug) => `/uslugi/${slug}/`));
@@ -121,13 +124,16 @@ describe("/uslugi/", () => {
 
 describe("главная", () => {
   // Макет B (редизайн, тикет 01): края на главной не показываются (R11), блоки — по макету.
-  test("первый экран: H1 про John Deere, tel:, кнопка заявки; блоки ниже: запчасти раньше услуг", () => {
+  test("ночная главная с поиском и услугами перед запчастями", () => {
     const doc = page("/");
-    assert.match(text(doc.querySelector("h1")), /John Deere/);
+    assert.equal(text(doc.querySelector("h1 span")), "Вернём технику в работу");
+    assert.match(text(doc.querySelector(".hero__lead")), /John Deere/);
+    assert.ok(doc.querySelector('header form[action="/katalog/"] input[name="q"]'));
+    assert.ok(doc.querySelector("#diagnostic[hidden]"));
     const hero = doc.querySelector("main section");
     assert.equal(hero.querySelector('a[href^="tel:"]').getAttribute("href"), "tel:+79620011990");
     assert.ok(hero.querySelector("a[data-lead-open]"));
-    const ids = ["zapchasti", "uslugi", "etapy", "vyezd", "faq", "stati", "forma"];
+    const ids = ["xray-ask", "uslugi", "etapy", "vyezd", "zapchasti", "stati", "faq", "forma"];
     const els = ids.map((id) => doc.getElementById(id));
     assert.ok(els.every(Boolean));
     for (let i = 1; i < els.length; i++) assert.ok(els[i - 1].compareDocumentPosition(els[i]) & 4, ids[i]);
@@ -290,7 +296,7 @@ describe("демо-флаг и пагинация (отдельная сборк
       ["главная: услуги", home.querySelectorAll("#uslugi .service-row"), 8],
       ["главная: запчасти", home.querySelectorAll("#zapchasti [data-product-card]"), 1],
       ["главная: статьи", home.querySelectorAll("#stati article"), 3],
-      ["каталог", page("/katalog").querySelectorAll("[data-product-card]"), 12],
+      ["каталог", page("/katalog").querySelectorAll("[data-product-card]"), 51],
       ["/uslugi/", page("/uslugi").querySelectorAll(".service-row"), SERVICES.length],
       ...REGION_PAGES.map((u) => [u, page(u).querySelectorAll("#uslugi .service-row"), SERVICES.length]),
     ];

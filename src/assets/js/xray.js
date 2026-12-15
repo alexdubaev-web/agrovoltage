@@ -118,6 +118,27 @@ export function initXray(win = window) {
     const btn = e.target.closest?.("[data-xray-symptom]");
     if (btn && buttons.includes(btn)) select(btn);
   });
+  const panel = root.closest(".diagnostic");
+  if (panel) {
+    for (const btn of buttons) {
+      btn.setAttribute("aria-controls", panel.id);
+      btn.setAttribute("aria-expanded", "false");
+    }
+    const show = (visible) => {
+      panel.hidden = !visible;
+      for (const btn of buttons) btn.setAttribute("aria-expanded", String(visible && btn.getAttribute("aria-pressed") === "true"));
+    };
+    list.addEventListener("click", (e) => {
+      if (!e.target.closest?.("[data-xray-symptom]")) return;
+      show(true);
+      panel.scrollIntoView?.({ block: "nearest" });
+    });
+    root.addEventListener("click", () => show(true));
+    panel.querySelector(".diagnostic-close").addEventListener("click", () => {
+      show(false);
+      buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.focus();
+    });
+  }
   // Наведение или фокус на симптомах — повод подгрузить варианты заранее.
   list.addEventListener("pointerover", markReady, { once: true });
   list.addEventListener("focusin", markReady, { once: true });
