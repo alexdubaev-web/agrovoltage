@@ -75,7 +75,7 @@ describe("SEO-поля в данных", () => {
   });
 
   test("главный запрос с John Deere: главная, услуги, товары, категории", () => {
-    assert.match(home.hero.title, /John Deere/, "H1 главной");
+    assert.match(home.hero.lead, /John Deere/, "подзаголовок главной");
     for (const { file, data } of [...pages.filter((p) => p.data.slug === "home"), ...services, ...products, ...categories])
       assert.match(data.seo.title, /John Deere/, `${file}: seo.title`);
   });

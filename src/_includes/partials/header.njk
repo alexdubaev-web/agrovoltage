@@ -4,7 +4,7 @@
 <header class="site-header">
   <div class="container site-header__inner">
     {% if homeExists %}<a class="logo" href="/" aria-label="{{ settings.brand }}, на главную">{% else %}<span class="logo">{% endif %}
-      {% image "/assets/brand/logo-horizontal.png", settings.brand, "180px", true %}
+      {% image "/assets/brand/logo-mark.png", "", "46px" %}<span>{{ settings.brand }}</span>
     {% if homeExists %}</a>{% else %}</span>{% endif %}
     <input type="checkbox" id="nav-toggle" class="nav-toggle visually-hidden" aria-label="Меню" aria-controls="site-nav">
     <nav class="site-nav" id="site-nav" aria-label="Основное меню">
@@ -14,8 +14,14 @@
         {%- endif %}{% endfor %}
       </ul>
     </nav>
+    {% if "/katalog/" | pageExists(collections.all) %}
+    <form class="parts-find" action="/katalog/" role="search">
+      <input type="search" name="q" placeholder="Поиск запчастей" aria-label="Поиск запчастей по артикулу, названию или модели" required>
+      <button aria-label="Найти запчасти">{{ icon("search") }}</button>
+    </form>
+    {% endif %}
     <div class="site-header__tools">
-      <a class="site-header__phone" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}<span class="site-header__phone-text">{{ settings.phone }}</span></a>
+      <a class="site-header__phone" aria-label="Позвонить {{ settings.phone }}" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}<span class="site-header__phone-text">{{ settings.phone }}</span></a>
       {% if cartExists %}<a class="site-header__cart" href="/korzina/" aria-label="Корзина">{% else %}<span class="site-header__cart" aria-label="Корзина">{% endif %}
         {{ icon("cart") }}
         <span class="cart-count" data-cart-count></span>

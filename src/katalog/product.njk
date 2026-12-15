@@ -12,7 +12,7 @@ permalink: "{{ product.url }}"
   <section class="page-head">
     <div class="container product__grid">
       <div class="product__media">
-        {%- if pImg %}{% image pImg, product.data.title, "(min-width: 1024px) 560px, 100vw", true %}{% else %}<span class="product-ph product-ph--large" role="img" aria-label="Фото скоро появится"></span>{% endif %}
+        {%- if pImg %}{% image pImg, product.data.title, "(min-width: 1024px) 560px, 100vw", true %}{% else %}<span class="product-ph product-ph--large">{{ icon("harness") }}{{ product.data.sku }}<small>Фото пока нет</small></span>{% endif %}
       </div>
       <div class="product__info">
         <h1>{{ product.data.title }}</h1>

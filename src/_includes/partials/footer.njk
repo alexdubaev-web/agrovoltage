@@ -1,7 +1,7 @@
 {#- Подвал. Края не перечисляются (R11): только ссылка «Где работаем» на /regiony/. -#}
 <footer class="site-footer">
   <div class="container site-footer__top">
-    <a class="site-footer__logo" href="/" aria-label="{{ settings.brand }}, на главную">{% image "/assets/brand/logo-horizontal.png", settings.brand, "180px" %}</a>
+    <a class="site-footer__logo" href="/" aria-label="{{ settings.brand }}, на главную">{% image "/assets/brand/logo-mark.png", "", "46px" %}<span>{{ settings.brand }}</span></a>
     <nav class="site-footer__nav" aria-label="Разделы сайта">
       <ul>
         {%- for item in navItems %}{% if item.url | pageExists(collections.all) %}

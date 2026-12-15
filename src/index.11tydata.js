@@ -47,10 +47,19 @@ function symptoms(services) {
     });
 }
 
-// Запчасти в наличии: по одной из каждой категории (в порядке категорий), с фото и в наличии.
+// Первые пять карточек повторяют композицию ночного макета.
+function mainServices() {
+  const services = serviceGroups().flatMap((group) => group.items);
+  const featured = ["diagnostika-elektriki", "remont-provodki-i-zhgutov", "remont-generatorov-i-starterov",
+    "diagnostika-i-remont-kondicionerov", "remont-elektriki"];
+  const rank = (s) => featured.includes(s.slug) ? featured.indexOf(s.slug) : featured.length;
+  return services.sort((a, b) => rank(a) - rank(b));
+}
+
+// Четыре позиции с фото. Если товара нет в каталоге, заполняем место по категориям.
 function homeProducts() {
   // Сначала позиции с ценой: в макете у запчастей цена, а не «по запросу».
-  const all = loadCollection("products").filter((p) => p.data.inStock && p.data.images?.length);
+  const all = loadCollection("products").filter((p) => p.data.images?.length);
   const products = [...all.filter((p) => typeof p.data.price === "number"), ...all.filter((p) => typeof p.data.price !== "number")];
   const picked = [];
   for (const cat of loadCollection("categories")) {
@@ -58,7 +67,9 @@ function homeProducts() {
     if (p) picked.push(p);
   }
   for (const p of products) if (picked.length < 4 && !picked.includes(p)) picked.push(p);
-  return picked.slice(0, 4);
+  const priority = ["generator-14v-150a", "rele-startera", "kompressor-kondicionera", "re259375a"];
+  const featured = priority.map((slug) => all.find((p) => p.slug === slug)).filter(Boolean);
+  return [...new Set([...featured, ...picked])].slice(0, 4);
 }
 
 export default {
@@ -88,11 +99,11 @@ export default {
         }),
       };
     },
-    serviceGroups: () => serviceGroups(),
+    mainServices: () => mainServices(),
     homeProducts: () => homeProducts(),
     jsonld: () =>
       [
-        serviceListLd(serviceGroups()),
+        serviceListLd([{ items: mainServices() }]),
         faqLd(home()?.data.faq),
       ].filter(Boolean),
   },

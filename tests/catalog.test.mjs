@@ -19,9 +19,9 @@ describe("контент каталога", () => {
   const categories = fs.readdirSync(path.join(ROOT, "src/content/categories")).filter((f) => f.endsWith(".json"));
   const products = fs.readdirSync(path.join(ROOT, "src/content/products")).filter((f) => f.endsWith(".md"));
 
-  test("4 категории и 12 товаров проходят проверку схем", () => {
+  test("4 категории и 51 товар проходят проверку схем", () => {
     assert.equal(categories.length, 4);
-    assert.equal(products.length, 12);
+    assert.equal(products.length, 51);
     // Только файлы каталога: чужие коллекции проверяют их тикеты.
     assert.deepEqual(validateContent().filter((e) => /[\\/](products|categories)[\\/]/.test(e)), []);
   });
@@ -41,9 +41,9 @@ describe("контент каталога", () => {
 });
 
 describe("страницы каталога в dist/", () => {
-  test("собраны /katalog/, 4 категории и 12 товаров", () => {
+  test("собраны /katalog/, 4 категории и 51 товар", () => {
     const items = index();
-    assert.equal(items.length, 12);
+    assert.equal(items.length, 51);
     assert.ok(fs.existsSync(path.join(DIST, "katalog", "index.html")));
     const categories = new Set(items.map((i) => i.category));
     assert.equal(categories.size, 4);
@@ -53,11 +53,23 @@ describe("страницы каталога в dist/", () => {
 
   test("index.json: поля из interfaces.md §4, цена число или null, адрес совпадает с адресом страницы", () => {
     for (const i of index()) {
-      assert.deepEqual(Object.keys(i).sort(), ["category", "image", "inStock", "price", "sku", "slug", "title", "url"]);
+      assert.deepEqual(Object.keys(i).sort(), ["category", "compatibility", "image", "inStock", "price", "sku", "slug", "title", "url"]);
       assert.ok(i.price === null || typeof i.price === "number");
       assert.equal(typeof i.inStock, "boolean");
       assert.equal(i.url, `/katalog/${i.category}/${i.slug}/`);
     }
+  });
+
+  test("прайс жгутов: совмещённые модели, артикулы и отсутствие на складе", async () => {
+    const { searchCatalog } = await import(SEARCH_JS);
+    const items = index();
+    const shared = items.filter((i) => i.sku === "RE259375A");
+    assert.equal(shared.length, 1);
+    assert.equal(shared[0].price, 13050);
+    for (const q of ["JD7830", "John Deere 8430", "жгут 7830", "RE 259375А"])
+      assert.ok(searchCatalog(items, q).some(i => i.sku === shared[0].sku), q);
+    assert.equal(searchCatalog(items, "AN303020A")[0].inStock, false);
+    assert.ok(searchCatalog(items, "6215R").length > 0);
   });
 
   test("карточка товара: артикул, цена, наличие, совместимость, характеристики, «В корзину»", () => {
@@ -123,11 +135,11 @@ describe("страницы каталога в dist/", () => {
     assert.equal(list.itemListElement.length, inCategory.length);
   });
 
-  test("F2: списки без поиска — 12 карточек на /katalog/, в категории столько карточек, сколько товаров", () => {
+  test("F2: списки без поиска — 51 карточка на /katalog/, в категории столько карточек, сколько товаров", () => {
     const items = index();
     const catalog = page("/katalog/");
     const cards = catalog.querySelectorAll("[data-catalog-browse] [data-product-card]");
-    assert.equal(cards.length, 12, "карточки под «Все товары»");
+    assert.equal(cards.length, 51, "карточки под «Все товары»");
     for (const card of cards) {
       assert.ok(card.querySelector("h3 a[href^='/katalog/']"), "в карточке ссылка на товар");
       assert.ok(card.querySelector("[data-add-to-cart][data-slug]"), "в карточке кнопка «В корзину»");
