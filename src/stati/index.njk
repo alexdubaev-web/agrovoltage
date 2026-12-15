@@ -6,34 +6,35 @@ pagination:
   alias: articlesPage
   generatePageOnEmptyData: true
 ---
-{#- Список статей, 12 на страницу. -#}
 {%- from "partials/icon.njk" import icon -%}
-<section class="page-head">
-  <div class="container">
+<div class="journal">
+  <header class="container journal-intro">
     <h1>Статьи об электрике сельхозтехники{% if pagination.pageNumber > 0 %}, страница {{ pagination.pageNumber + 1 }}{% endif %}</h1>
-    <p class="lead">Разбираем неисправности электрики, проводки и кондиционеров John Deere: как проявляются, что проверить самому и когда звать мастера.</p>
-  </div>
-</section>
-
-<section class="section section--tight" aria-label="Список статей">
+    <p class="lead">Как распознать неисправность, что проверить у машины и когда звонить мастеру.</p>
+  </header>
   <div class="container">
-    {%- if articlesPage.length %}
-    <ul class="post-grid" role="list">
-      {%- asyncEach item in articlesPage %}
-      <li class="post-card">
-        <span class="post-card__media">{% if item.data.cover %}{% image item.data.cover, item.data.title, "(min-width: 1100px) 380px, (min-width: 769px) 45vw, 100vw" %}{% endif %}</span>
-        <span class="post-card__body">
-          <span class="post-card__meta"><time datetime="{{ item.data.date }}">{{ item.data.date | dateRu }}</time>{% if item.data.demo %} <span class="badge badge--demo">Демо</span>{% endif %}</span>
-          <h2 class="post-card__title"><a href="{{ item.url }}">{{ item.data.title }}</a></h2>
-          <span class="post-card__excerpt">{{ item.data.excerpt }}</span>
-        </span>
-        <span class="btn-round btn-round--sm" aria-hidden="true">{{ icon("arrow") }}</span>
+    {% if articlesPage.length %}
+    <ul class="journal-feed" role="list">
+      {% asyncEach item in articlesPage %}
+      <li class="post-card{% if item.data.cover %} journal-illustrated{% endif %}">
+        {% if item.data.cover %}
+        <div class="journal-photo">{% image item.data.cover, item.data.title, "(min-width: 900px) 48vw, 100vw", loop.first %}</div>
+        {% endif %}
+        <div class="journal-story">
+          <div class="journal-meta">
+            <time datetime="{{ item.data.date }}">{{ item.data.date | dateRu }}</time>
+            {% if item.data.demo %}<span class="badge badge--demo">Демо</span>{% endif %}
+          </div>
+          <h2><a href="{{ item.url }}">{{ item.data.title }}</a></h2>
+          <p>{{ item.data.excerpt }}</p>
+          <span class="journal-more" aria-hidden="true">Читать статью {{ icon("arrow") }}</span>
+        </div>
       </li>
-      {%- endeach %}
+      {% endeach %}
     </ul>
-    {%- else %}
-    <p class="plane">Статей пока нет. Если есть вопрос по электрике машины, позвоните: <a href="{{ settings.phoneHref }}" data-goal="phone">{{ settings.phone }}</a>.</p>
-    {%- endif %}
+    {% else %}
+    <p>Статей пока нет. Вопрос по электрике можно задать по телефону <a href="{{ settings.phoneHref }}" data-goal="phone">{{ settings.phone }}</a>.</p>
+    {% endif %}
     {%- if pagination.pages.length > 1 %}
     <nav class="pager" aria-label="Страницы списка">
       {%- if pagination.href.previous %}<a class="btn btn--ghost" rel="prev" href="{{ pagination.href.previous }}">Назад</a>{% endif %}
@@ -42,8 +43,7 @@ pagination:
     </nav>
     {%- endif %}
   </div>
-</section>
-
+</div>
 <section class="contact-band" id="forma" aria-labelledby="forma-title">
   <div class="container contact-band__inner">
     <div class="contact-band__head">

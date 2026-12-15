@@ -7,64 +7,48 @@ breadcrumbs:
     url: /
   - name: Услуги
 ---
-{#- Услуги строками по группам, как на главной (макет B). Группы — index.11tydata.js. -#}
 {%- from "partials/icon.njk" import icon -%}
 {%- from "partials/service-prices.njk" import servicePrice, rates with context -%}
 {%- set home = collections.pages | findBySlug("home") -%}
-<section class="page-head">
-  <div class="container">
-    <h1>Электрика и кондиционеры сельхозтехники John Deere</h1>
-    <p class="lead">Ищем неисправности и ремонтируем электрооборудование тракторов, комбайнов и опрыскивателей. Изготавливаем жгуты проводки, устанавливаем и ремонтируем кондиционеры.</p>
-    <p class="note"><strong>{{ rates() }}</strong></p>
-  </div>
-</section>
-
-<section class="section section--tight" aria-label="Список услуг">
-  <div class="container">
-    <div class="service-list">
-      {%- asyncEach g in serviceGroups %}
-      <div class="service-group" id="{{ g.key }}">
-        <h2 class="service-group__title">{{ icon(g.icon) }}{{ g.name }}</h2>
-        <ul class="service-group__rows" role="list">
-          {%- asyncEach s in g.items %}
-          <li class="service-row">
-            <span class="service-row__media">{% if s.data.image %}{% image s.data.image, s.data.title, "(min-width: 769px) 136px, 112px" %}{% endif %}</span>
-            <span class="service-row__text">
-              <a class="service-row__link" href="{{ s.url }}">{{ s.data.title }}</a>
-              {% if s.data.demo %}<span class="badge badge--demo service-row__demo">Демо</span>{% endif %}
-              <span class="service-row__summary">{{ s.data.summary }}</span>
-            </span>
-            <span class="service-row__price">{{ servicePrice(s.data) }}</span>
-            <span class="btn-round" aria-hidden="true">{{ icon("arrow") }}</span>
-          </li>
-          {%- endeach %}
-        </ul>
-      </div>
-      {%- endeach %}
+<div class="manual-list">
+  <header class="page-head container manual-intro">
+    <div>
+      <h1>Электрика и кондиционеры сельхозтехники John Deere</h1>
+      <p class="lead">Ищем и устраняем неисправности на тракторах, комбайнах и опрыскивателях. Изготавливаем жгуты проводки и устанавливаем кондиционеры.</p>
     </div>
+    <div class="manual-rates">
+      <p class="note">{{ rates() }}</p>
+      <a href="#vyezd">Рассчитать выезд {{ icon("arrow") }}</a>
+    </div>
+  </header>
+  <div class="container service-list">
+    <nav class="manual-tabs" aria-label="Группы услуг">
+      {% for g in serviceGroups %}<a href="#{{ g.key }}">{{ icon(g.icon) }}{{ g.name }}</a>{% endfor %}
+    </nav>
+    {% set showSummary = true %}
+    {% asyncEach g in serviceGroups %}
+    <section class="service-group manual-columns" id="{{ g.key }}">
+      <h2 class="service-group__title" data-number="{{ '0' if loop.index < 10 }}{{ loop.index }}">{{ g.name }}</h2>
+      <ul role="list">
+        {% asyncEach item in g.items %}
+        {% include "./_row.html" %}
+        {% endeach %}
+      </ul>
+    </section>
+    {% endeach %}
+    {% if home and home.data.steps and home.data.steps.length %}
+    <section class="manual-columns manual-flow" id="etapy">
+      <h2>Как проходит ремонт</h2>
+      <ol class="manual-steps">
+        {% for step in home.data.steps %}
+        {% set parts = step.split(": ") %}
+        <li><strong>{{ parts[0] }}</strong> {{ parts.slice(1).join(": ") }}</li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
   </div>
-</section>
-
-{%- if home and home.data.steps and home.data.steps.length %}
-<section class="section" id="etapy" aria-labelledby="etapy-title">
-  <div class="container">
-    <h2 id="etapy-title">Как проходит ремонт</h2>
-    <ol class="steps">
-      {%- for step in home.data.steps %}
-      {%- set parts = step.split(": ") %}
-      <li class="steps__item">
-        <span class="steps__num" aria-hidden="true">{{ "0" if loop.index < 10 }}{{ loop.index }}</span>
-        <span class="steps__body">
-          <span class="steps__title">{{ parts[0] }}</span>
-          {%- if parts.length > 1 %}<span class="steps__text">{{ parts.slice(1).join(": ") }}</span>{% endif %}
-        </span>
-      </li>
-      {%- endfor %}
-    </ol>
-  </div>
-</section>
-{%- endif %}
-
+</div>
 {% include "partials/estimate.njk" %}
 <section class="contact-band" id="forma" aria-labelledby="forma-title">
   <div class="container contact-band__inner">

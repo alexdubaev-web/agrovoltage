@@ -5,58 +5,60 @@ pagination:
   size: 1
   alias: article
 ---
-{#- Статья: колонка текста 72 знака, связанные услуги строками, форма. -#}
 {%- from "partials/icon.njk" import icon -%}
 {%- from "partials/service-prices.njk" import servicePrice with context -%}
 {%- set a = article.data -%}
-<article class="post">
-  <div class="reading-progress" aria-hidden="true"></div>
-  <div class="page-head">
-    <div class="container post__head">
-      <p class="post__meta"><time datetime="{{ a.date }}">{{ a.date | dateRu }}</time>{% if a.demo %} <span class="badge badge--demo">Демо</span>{% endif %}</p>
+<article class="journal post">
+  <header class="container journal-feature{% if a.cover %} journal-illustrated{% endif %}">
+    <div>
+      <div class="journal-meta">
+        <time datetime="{{ a.date }}">{{ a.date | dateRu }}</time>
+        {% if a.demo %}<span class="badge badge--demo">Демо</span>{% endif %}
+      </div>
       <h1>{{ a.title }}</h1>
       <p class="lead">{{ a.excerpt }}</p>
     </div>
+    {% if a.cover %}
+    <div class="journal-photo">{% image a.cover, a.title, "(min-width: 900px) 44vw, 100vw", true %}</div>
+    {% endif %}
+  </header>
+  <div class="container journal-reading">
+    <div class="prose post__body">{{ article.content | safe }}</div>
+    <nav class="journal-nav" aria-label="Другие статьи">
+      <a class="journal-more" href="/stati/">Все статьи {{ icon("arrow") }}</a>
+      {% for story in collections.articles %}
+      {% if story.url == pagination.href.previous or story.url == pagination.href.next %}
+      <a href="{{ story.url }}">{{ story.data.title }}</a>
+      {% endif %}
+      {% endfor %}
+    </nav>
   </div>
-  <div class="section section--tight">
-    <div class="container prose post__body">
-      {%- if a.cover %}<figure class="post__cover">{% image a.cover, a.title, "(min-width: 900px) 760px, 100vw", true %}</figure>{% endif %}
-      {{ article.content | safe }}
-    </div>
-  </div>
-  {%- set related = [] %}
-  {%- for slug in a.relatedServices or [] %}
-  {%- set found = collections.services | findBySlug(slug) %}
-  {%- if found %}{% set related = (related.push(found), related) %}{% endif %}
-  {%- endfor %}
-  {%- if related | length %}
-  <section class="section section--alt" aria-labelledby="related-title">
-    <div class="container">
-      <h2 id="related-title">Связанные услуги</h2>
-      <ul class="service-group__rows service-rows" role="list">
-        {%- asyncEach item in related %}
-        <li class="service-row">
-          <span class="service-row__media">{% if item.data.image %}{% image item.data.image, item.data.title, "(min-width: 769px) 136px, 112px" %}{% endif %}</span>
-          <span class="service-row__text">
-            <a class="service-row__link" href="{{ item.url }}">{{ item.data.title }}</a>
-            <span class="service-row__summary">{{ item.data.summary }}</span>
-          </span>
-          <span class="service-row__price">{{ servicePrice(item.data) }}</span>
-          <span class="btn-round" aria-hidden="true">{{ icon("arrow") }}</span>
-        </li>
-        {%- endeach %}
-      </ul>
-    </div>
-  </section>
-  {%- endif %}
-  <section class="contact-band" id="forma" aria-labelledby="forma-title">
-    <div class="container contact-band__inner">
-      <div class="contact-band__head">
-        <h2 id="forma-title">Похоже на вашу поломку?</h2>
-        <a class="contact-band__phone" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}{{ settings.phone }}</a>
-      </div>
-      {% set leadForm = { type: "callback", id: "article", variant: "inline", message: "Вопрос по статье: " + a.title, messageLabel: "Что с машиной" } %}
-      {% include "partials/lead-form.njk" %}
-    </div>
-  </section>
 </article>
+
+{%- set related = [] %}
+{%- for slug in a.relatedServices or [] %}
+{%- set found = collections.services | findBySlug(slug) %}
+{%- if found %}{% set related = (related.push(found), related) %}{% endif %}
+{%- endfor %}
+{%- if related | length %}
+<section class="section section--alt manual-list" aria-labelledby="related-title">
+  <div class="container manual-columns">
+    <h2 id="related-title">Связанные услуги</h2>
+    <ul role="list">
+      {% for item in related %}
+      {% include "../uslugi/_row.html" %}
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+<section class="contact-band" id="forma" aria-labelledby="forma-title">
+  <div class="container contact-band__inner">
+    <div class="contact-band__head">
+      <h2 id="forma-title">Похоже на вашу поломку?</h2>
+      <a class="contact-band__phone" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}{{ settings.phone }}</a>
+    </div>
+    {% set leadForm = { type: "callback", id: "article", variant: "inline", message: "Вопрос по статье: " + a.title, messageLabel: "Что с машиной" } %}
+    {% include "partials/lead-form.njk" %}
+  </div>
+</section>

@@ -23,97 +23,101 @@ export function searchCatalog(items, query) {
   });
 }
 
-const rubles = (n) => `${n.toLocaleString("ru-RU")} ₽`.replace(/[  ]/g, " ");
-
-function make(doc, tag, props = {}, ...children) {
-  const node = doc.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k === "text") node.textContent = v;
-    else if (k === "class") node.className = v;
-    else node.setAttribute(k, v);
+// У индекса нет поля demo. Берём строки готового каталога вместе с пометками и picture.
+function resultRow(doc, rows, item) {
+  const source = rows.get(item.slug);
+  if (source) {
+    const row = source.cloneNode(true);
+    row.hidden = false;
+    return row;
   }
-  for (const c of children) if (c) node.append(c);
-  return node;
+  // Индекс обновился раньше HTML. Даем ссылку для проверки вместо устаревшей цены.
+  const row = doc.createElement("article");
+  row.dataset.productCard = "";
+  row.className = "parts-index-update";
+  const link = doc.createElement("a");
+  link.href = item.url;
+  link.textContent = item.title + " · " + item.sku;
+  row.append(link, " — уточните данные на странице детали.");
+  return row;
 }
 
-function card(doc, item) {
-  const media = make(doc, "a", { class: "product-card__media", href: item.url, tabindex: "-1", "aria-hidden": "true" });
-  if (item.image) media.append(make(doc, "img", { src: item.image, alt: "", loading: "lazy", decoding: "async" }));
-  else media.append(make(doc, "span", { class: "product-ph", "aria-hidden": "true", text: (item.compatibility || []).join(" · ") }));
-  const price = typeof item.price === "number" ? item.price : null;
-  const buy = make(doc, "button", {
-    class: "btn btn--primary",
-    type: "button",
-    text: "В корзину",
-    "data-add-to-cart": "",
-    "data-slug": item.slug,
-    "data-title": item.title,
-    "data-price": price === null ? "" : String(price),
-  });
-  return make(
-    doc,
-    "article",
-    { class: "card product-card", "data-product-card": "" },
-    media,
-    make(doc, "h3", {}, make(doc, "a", { href: item.url, text: item.title })),
-    make(doc, "p", { class: "muted", text: `Арт. ${item.sku}` }),
-    ...(item.image && item.compatibility?.length ? [make(doc, "p", { class: "muted", text: item.compatibility.join(" · ") })] : []),
-    make(doc, "p", { class: "product-card__price", text: price === null ? "по запросу" : rubles(price) }),
-    make(doc, "p", { class: "product-card__stock", text: item.inStock ? "В наличии" : "Под заказ" }),
-    buy,
-  );
-}
-
-export function initCatalogSearch(doc = globalThis.document) {
+export async function initCatalogSearch(doc = globalThis.document) {
   const form = doc?.querySelector("[data-catalog-search]");
-  if (!form) return Promise.resolve();
+  if (!form) return;
   const input = form.querySelector("input[name=q]");
   const results = doc.querySelector("[data-search-results]");
-  const list = doc.querySelector("[data-search-list]");
-  const count = doc.querySelector("[data-search-count]");
-  const empty = doc.querySelector("[data-search-empty]");
-  const ask = doc.querySelector("[data-search-ask]");
+  const list = results.querySelector("[data-search-list]");
+  const count = results.querySelector("[data-search-count]");
+  const empty = results.querySelector("[data-search-empty]");
+  const ask = results.querySelector("[data-search-ask]");
+  const tip = results.querySelector("[data-search-tip]");
+  const defaultTip = tip.textContent;
+  const stock = results.querySelector("[data-stock-only]");
+  const sort = results.querySelector("[data-sort]");
   const base = doc.querySelector("[data-catalog-browse]");
-
-  return globalThis
-    .fetch(INDEX_URL, { headers: { Accept: "application/json" } })
-    .then((res) => (res.ok ? res.json() : Promise.reject(new Error("index"))))
-    .then((items) => {
-      form.hidden = false;
-      const run = () => {
-        const q = input.value.trim();
-        const found = q ? searchCatalog(items, q) : [];
-        if (base) base.hidden = Boolean(q);
-        results.hidden = !q;
-        list.replaceChildren(...found.map((i) => card(doc, i)));
-        list.hidden = found.length === 0;
-        empty.hidden = !q || found.length > 0;
-        count.textContent = q && found.length ? `Найдено: ${found.length}` : "";
-        if (ask) ask.setAttribute("data-message", `Запрос по каталогу: ${q}`);
-      };
-      input.addEventListener("input", run);
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        run();
-        try {
-          const url = new URL(globalThis.location.href);
-          if (input.value.trim()) url.searchParams.set("q", input.value.trim());
-          else url.searchParams.delete("q");
-          globalThis.history.replaceState(null, "", url);
-        } catch {
-          /* адресная строка не обязательна */
-        }
-      });
-      const q = new URLSearchParams(globalThis.location?.search || "").get("q");
-      if (q) {
-        input.value = q;
-        run();
-        form.scrollIntoView?.({ block: "start" });
-      }
-    })
-    .catch(() => {
-      // Индекс недоступен: поиск остаётся скрытым, каталог работает по ссылкам.
+  const rows = new Map(Array.from(base.querySelectorAll("[data-add-to-cart]"), button =>
+    [button.dataset.slug, button.closest("[data-product-card]")]));
+  const win = doc.defaultView;
+  let items;
+  try {
+    const response = await globalThis.fetch(INDEX_URL, { headers: { Accept: "application/json" } });
+    if (response.ok) items = await response.json();
+  } catch {
+    // Без сети поиск всё ещё доступен по содержимому страницы.
+  }
+  if (!Array.isArray(items)) {
+    items = Array.from(rows, ([slug, row]) => ({
+      slug, title: row.querySelector("[data-add-to-cart]").dataset.title,
+      sku: row.querySelector(".product-card__sku").textContent,
+      compatibility: row.querySelector(".product-card__models").textContent.split(" · "),
+      inStock: row.dataset.stock === "true",
+      price: row.dataset.cost ? Number(row.dataset.cost) : null,
+    }));
+  }
+  const run = () => {
+    const q = input.value.trim();
+    const matches = searchCatalog(items, q);
+    const found = stock.checked ? matches.filter(i => i.inStock) : matches;
+    if (sort.value !== "initial") found.sort((a, b) => {
+      if (a.price == null || b.price == null) return Number(a.price == null) - Number(b.price == null);
+      return sort.value === "desc" ? b.price - a.price : a.price - b.price;
     });
+    base.hidden = Boolean(q);
+    results.hidden = !q;
+    list.replaceChildren(...found.map(i => resultRow(doc, rows, i)));
+    list.hidden = found.length === 0;
+    empty.hidden = !q || found.length > 0;
+    tip.textContent = matches.length && !found.length ? "Снимите отметку «Только в наличии», чтобы увидеть детали под заказ." : defaultTip;
+    count.textContent = "Найдено: " + found.length;
+    ask.dataset.message = "Запрос по каталогу: " + q;
+    if (win.location.protocol === "http:" || win.location.protocol === "https:") {
+      const url = new URL(win.location.href);
+      if (q) url.searchParams.set("q", q);
+      else url.searchParams.delete("q");
+      if (url.href !== win.location.href) win.history.replaceState(win.history.state, "", url);
+    }
+  };
+
+  form.hidden = false;
+  input.addEventListener("input", run);
+  results.querySelector("[data-search-toolbar]").addEventListener("change", run);
+  results.querySelector("[data-search-reset]").addEventListener("click", () => {
+    input.value = "";
+    stock.checked = false;
+    sort.value = "initial";
+    run();
+    input.focus();
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    run();
+  });
+  const q = new URLSearchParams(win.location.search).get("q");
+  if (q) {
+    input.value = q;
+    run();
+  }
 }
 
 if (globalThis.document && globalThis.window) initCatalogSearch();

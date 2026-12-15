@@ -6,72 +6,72 @@ seo:
   title: Запчасти для электрики и кондиционеров John Deere
   description: Датчики, реле, жгуты, разъёмы, генераторы, стартеры и детали кондиционеров для John Deere. Поиск по названию и артикулу, заказ без онлайн-оплаты.
 ---
-{#- Каталог: поиск (catalog-search.js), категории, все товары. Контракт поиска — data-search-*. -#}
 {%- from "partials/icon.njk" import icon -%}
-<section class="page-head">
-  <div class="container">
-    <h1>Каталог запчастей для John Deere</h1>
-    <p class="lead">Детали для электрики и кондиционеров. Заказ оформляется как заявка: менеджер сверит совместимость по модели и назовёт срок поставки.</p>
-
-    <form class="catalog-search" role="search" data-catalog-search hidden>
-      <label class="field__label" for="catalog-q">Поиск по названию, артикулу или модели</label>
+<div class="container parts-index">
+  <header class="parts-head">
+    <h1>Каталог запчастей <span>для John Deere</span></h1>
+    <form class="catalog-search" role="search" aria-label="Поиск в каталоге" data-catalog-search hidden>
+      <label for="catalog-q">Название, артикул или модель техники</label>
       <div class="catalog-search__row">
-        <input class="field__input" id="catalog-q" type="search" name="q" autocomplete="off" placeholder="Например, жгут, RE259375A или JD7830">
-        <button class="btn btn--primary" type="submit">Найти</button>
+        <input id="catalog-q" type="search" name="q" autocomplete="off" placeholder="Жгут, RE259375A, JD7830">
+        <button class="btn btn--primary" type="submit">{{ icon("search") }}Найти</button>
       </div>
     </form>
-  </div>
-</section>
+  </header>
 
-<div class="container catalog-results" data-search-results hidden aria-live="polite">
-  <p class="muted" data-search-count></p>
-  <div class="grid-products" data-search-list hidden></div>
-  <div class="catalog-empty" data-search-empty hidden>
-    <p class="catalog-empty__title">Ничего не нашли</p>
-    <p class="muted">Проверьте написание или опишите, что нужно. Подберём деталь по модели техники.</p>
-    <a class="btn btn--primary" href="#zayavka" data-lead-open data-service="Каталог запчастей" data-message="" data-search-ask>Спросить менеджера</a>
+  <div data-search-results hidden>
+    <div class="parts-heading">
+      <h2>Результаты поиска</h2>
+      <button type="button" class="parts-link" data-search-reset>{{ icon("close") }}Сбросить поиск</button>
+    </div>
+    {% set searchTools = true %}
+    {% include "partials/toolbar.njk" %}
+    <div class="grid-products" data-search-list hidden></div>
+    <div class="parts-empty" data-search-empty hidden>
+      <h3>Ничего не нашли</h3>
+      <p data-search-tip>Проверьте артикул или спросите о детали по модели машины.</p>
+      <div class="parts-actions">
+        <a class="btn btn--primary" href="#zayavka" data-lead-open data-service="Каталог запчастей" data-message="" data-search-ask>Спросить менеджера</a>
+        <a class="parts-link" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}{{ settings.phone }}</a>
+      </div>
+    </div>
   </div>
-</div>
 
-<div data-catalog-browse>
-{%- if collections.categories.length %}
-<section class="section section--tight" aria-labelledby="kategorii-title">
-  <div class="container">
-    <h2 id="kategorii-title">Категории</h2>
-    <ul class="cat-grid" role="list">
-      {%- asyncEach category in collections.categories %}
-      {%- set inCategory = categoryCounts[category.slug] or 0 %}
-      <li class="cat-card">
-        <span class="cat-card__media">{% if category.data.image %}{% image category.data.image, category.data.title, "(min-width: 1100px) 120px, 96px" %}{% endif %}</span>
-        <span class="cat-card__text">
-          <a class="cat-card__link" href="{{ category.url }}">{{ category.data.title }}</a>
-          <span class="cat-card__count">{% if inCategory %}Позиций: {{ inCategory }}{% else %}Скоро появятся{% endif %}</span>
-        </span>
-        <span class="btn-round btn-round--sm" aria-hidden="true">{{ icon("arrow") }}</span>
-      </li>
-      {%- endeach %}
-    </ul>
-  </div>
-</section>
-{%- endif %}
-
-<section class="section" aria-labelledby="tovary-title">
-  <div class="container">
+  <div data-catalog-browse>
+    {%- if collections.categories.length %}
+    <nav aria-label="Категории деталей">
+      <ul class="parts-categories" role="list">
+        {%- for category in collections.categories %}
+        {%- set inCategory = categoryCounts[category.slug] or 0 %}
+        <li class="cat-card">
+          <a class="cat-card__link" href="{{ category.url }}">
+            {{ category.data.title }}
+            <span class="cat-card__count">{% if inCategory %}Позиций: {{ inCategory }}{% else %}Скоро появятся{% endif %}</span>
+            {{ icon("arrow") }}
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+    </nav>
+    {%- endif %}
     {%- if collections.products.length %}
-    <h2 id="tovary-title">Все товары</h2>
+    <div class="parts-heading">
+      <h2>Все товары <span>{{ collections.products.length }}</span></h2>
+      <p>Перед заказом уточните цену и наличие у мастера.</p>
+    </div>
+    {% set searchTools = false %}
     {% include "partials/toolbar.njk" %}
     <div class="grid-products">
-      {#- asyncEach: в карточке асинхронный шорткод image, обычный for теряет его вывод. #}
       {%- asyncEach product in collections.products %}
       {% include "./_product-card.html" %}
       {%- endeach %}
     </div>
+    {% include "./_stock-empty.html" %}
     {%- else %}
-    <h2 id="tovary-title">Товары скоро появятся</h2>
-    <p class="lead">Каталог наполняется. Напишите, какая деталь нужна и для какой модели, подберём.</p>
+    <h2>Товары скоро появятся</h2>
+    <p>Укажите деталь и модель машины для подбора.</p>
     {% set leadForm = { type: "callback", id: "catalog", service: "Каталог запчастей", message: "Нужна запчасть: ", title: "Спросить менеджера" } %}
     {% include "partials/lead-form.njk" %}
     {%- endif %}
   </div>
-</section>
 </div>

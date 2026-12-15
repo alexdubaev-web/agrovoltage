@@ -1,22 +1,25 @@
 ---
 layout: layouts/base.njk
 ---
-{#- Страница из src/content/pages/about.md: заголовок, лид, текст, заявка. -#}
 {%- from "partials/icon.njk" import icon -%}
-{%- set doc = collections.pages | findBySlug("about") %}
-<article>
-  <section class="page-head">
-    <div class="container">
+{%- set doc = collections.pages | findBySlug("about") -%}
+{%- set field = collections.services | findBySlug("vyezd-v-pole") -%}
+<article class="journal">
+  <header class="container journal-feature{% if field.data.image %} journal-illustrated{% endif %}">
+    <div>
       <h1>{{ doc.data.title }}</h1>
-      {%- if doc.data.lead %}
-      <p class="lead">{{ doc.data.lead }}</p>
-      {%- endif %}
+      {% if doc.data.lead %}<p class="lead">{{ doc.data.lead }}</p>{% endif %}
+      <a class="journal-more" href="/uslugi/">Услуги и цены {{ icon("arrow") }}</a>
     </div>
-  </section>
-  <div class="section section--tight">
-    <div class="container prose doc-body">
-      {{ doc.content | safe }}
-    </div>
+    {% if field.data.image %}<div class="journal-photo">{% image field.data.image, "Диагностика сельхозтехники", "(min-width: 900px) 44vw, 100vw", true %}</div>{% endif %}
+  </header>
+  <div class="container journal-reading">
+    <div class="prose doc-body">{{ doc.content | safe }}</div>
+    <nav class="journal-nav" aria-label="Обслуживание техники">
+      <a href="/#xray-ask">Выбрать симптом {{ icon("arrow") }}</a>
+      <a href="/uslugi/#vyezd">Рассчитать выезд {{ icon("arrow") }}</a>
+      <a href="/kontakty/">Контакты {{ icon("arrow") }}</a>
+    </nav>
   </div>
 </article>
 <section class="contact-band" id="forma" aria-labelledby="forma-title">

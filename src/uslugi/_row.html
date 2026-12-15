@@ -1,0 +1,9 @@
+<li class="service-row">
+  <div>
+    <a class="service-row__link" href="{{ item.url }}">{{ item.data.title }}</a>
+    {% if item.data.demo %}<span class="badge badge--demo">Демо</span>{% endif %}
+    {% if showSummary %}<p class="service-row__summary">{{ item.data.summary }}</p>{% endif %}
+  </div>
+  <span class="service-row__price">{{ servicePrice(item.data) }}</span>
+  {{ icon("arrow") }}
+</li>

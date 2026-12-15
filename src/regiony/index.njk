@@ -3,31 +3,23 @@ layout: layouts/base.njk
 permalink: /regiony/
 title: Где работаем
 ---
-{#- Края называются только здесь, на страницах краёв, /kontakty/ и /dostavka/ (история 17). -#}
 {%- from "partials/icon.njk" import icon -%}
-<section class="page-head">
-  <div class="container">
+<div class="journal">
+  <header class="container journal-intro">
     <h1>Где работаем</h1>
-    <p class="lead">Чиним электрику, электрооборудование и кондиционеры техники John Deere в этих краях. На странице края — населённые пункты, услуги и ответы на вопросы.</p>
-  </div>
-</section>
-
-{%- if collections.regions.length %}
-<section class="section section--tight" aria-label="Края">
+    <p class="lead">Выберите край, чтобы посмотреть услуги. Для расчёта выезда сообщите мастеру населённый пункт и место, где стоит машина.</p>
+  </header>
   <div class="container">
-    <ul class="region-grid" role="list">
-      {%- for region in collections.regions %}
+    <ul class="journal-routes" role="list">
+      {% for region in collections.regions %}
       <li class="region-card">
-        <h2 class="region-card__title"><a href="{{ region.url }}">{{ region.data.title }}</a></h2>
-        {%- if region.data.lead %}<p class="region-card__lead">{{ region.data.lead }}</p>{% endif %}
-        <span class="btn-round" aria-hidden="true">{{ icon("arrow") }}</span>
+        <h2><a href="{{ region.url }}">{{ region.data.title }} {{ icon("arrow") }}</a></h2>
       </li>
-      {%- endfor %}
+      {% endfor %}
     </ul>
+    <a class="journal-more" href="/uslugi/#vyezd">Рассчитать стоимость выезда {{ icon("arrow") }}</a>
   </div>
-</section>
-{%- endif %}
-
+</div>
 <section class="contact-band" id="forma" aria-labelledby="forma-title">
   <div class="container contact-band__inner">
     <div class="contact-band__head">

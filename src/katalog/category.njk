@@ -5,46 +5,34 @@ pagination:
   alias: category
 permalink: "{{ category.url }}"
 ---
-{#- Категория каталога. Карточки — ./_product-card.html с заголовком H2: над ними только H1. -#}
-<section class="page-head">
-  <div class="container">
-    <h1>{{ category.data.title }} для техники John Deere</h1>
-    {%- if category.data.description %}<p class="lead">{{ category.data.description }}</p>{% endif %}
-  </div>
-</section>
-
-<section class="section section--tight">
-  <div class="container">
-    {%- if categoryProducts.length %}
-    {%- set cardHeading = "h2" %}
-    {% include "partials/toolbar.njk" %}
-    <div class="grid-products">
-      {#- asyncEach: в карточке асинхронный шорткод image, обычный for теряет его вывод. #}
-      {%- asyncEach product in categoryProducts %}
-      {% include "./_product-card.html" %}
-      {%- endeach %}
+{%- from "partials/icon.njk" import icon -%}
+<div class="container parts-index">
+  <header class="parts-head">
+    <h1>{{ category.data.title }} <span>для техники John Deere</span></h1>
+    <div>
+      {%- if category.data.description %}<p>{{ category.data.description }}</p>{% endif %}
+      <p>Перед заказом уточните цену и наличие у мастера.</p>
     </div>
-    {%- else %}
-    <h2>Товары скоро появятся</h2>
-    <p class="lead">В этой категории пока нет позиций. Напишите, какая деталь нужна, подберём по модели.</p>
-    {% set leadForm = { type: "callback", id: "category", service: "Каталог запчастей", message: "Нужна запчасть из категории «" + category.data.title + "»: ", title: "Спросить менеджера" } %}
-    {% include "partials/lead-form.njk" %}
-    {%- endif %}
+  </header>
+  {%- if categoryProducts.length %}
+  {%- set cardHeading = "h2" %}
+  {% include "partials/toolbar.njk" %}
+  <div class="grid-products">
+    {%- asyncEach product in categoryProducts %}
+    {% include "./_product-card.html" %}
+    {%- endeach %}
   </div>
-</section>
-
-{%- set others = [] %}
-{%- for c in collections.categories %}{% if c.slug != category.slug %}{% set others = (others.push(c), others) %}{% endif %}{% endfor %}
-{%- if others.length %}
-<nav class="section section--tight" aria-labelledby="drugie-title">
-  <div class="container">
-    <h2 id="drugie-title" class="h-small">Другие категории</h2>
-    <ul class="chip-list" role="list">
-      <li><a class="chip" href="/katalog/">Весь каталог</a></li>
-      {%- for c in others %}
-      <li><a class="chip" href="{{ c.url }}">{{ c.data.title }}</a></li>
-      {%- endfor %}
-    </ul>
-  </div>
-</nav>
-{%- endif %}
+  {% include "./_stock-empty.html" %}
+  {%- else %}
+  <h2>Товары скоро появятся</h2>
+  <p>Укажите деталь и модель машины для подбора.</p>
+  {% set leadForm = { type: "callback", id: "category", service: "Каталог запчастей", message: "Нужна запчасть из категории «" + category.data.title + "»: ", title: "Спросить менеджера" } %}
+  {% include "partials/lead-form.njk" %}
+  {%- endif %}
+  <nav class="parts-other" aria-label="Другие категории">
+    <a class="parts-link" href="/katalog/">Весь каталог {{ icon("arrow") }}</a>
+    {%- for c in collections.categories %}{% if c.slug != category.slug %}
+    <a href="{{ c.url }}">{{ c.data.title }}</a>
+    {%- endif %}{% endfor %}
+  </nav>
+</div>

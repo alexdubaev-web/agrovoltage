@@ -1,22 +1,21 @@
 ---
 layout: layouts/base.njk
 ---
-{#- Страница из src/content/pages/delivery.md: заголовок, лид, текст, заявка. -#}
 {%- from "partials/icon.njk" import icon -%}
-{%- set doc = collections.pages | findBySlug("delivery") %}
-<article>
-  <section class="page-head">
-    <div class="container">
-      <h1>{{ doc.data.title }}</h1>
-      {%- if doc.data.lead %}
-      <p class="lead">{{ doc.data.lead }}</p>
-      {%- endif %}
-    </div>
-  </section>
-  <div class="section section--tight">
-    <div class="container prose doc-body">
-      {{ doc.content | safe }}
-    </div>
+{%- set doc = collections.pages | findBySlug("delivery") -%}
+<article class="journal">
+  <header class="container journal-intro">
+    <h1>{{ doc.data.title }}</h1>
+    {% if doc.data.lead %}<p class="lead">{{ doc.data.lead }}</p>{% endif %}
+  </header>
+  <div class="container journal-reading">
+    <div class="prose doc-body">{{ doc.content | safe }}</div>
+    <aside class="journal-nav">
+      <h2>Что подготовить к звонку</h2>
+      <p>Модель машины, маркировку детали и населённый пункт.</p>
+      <a class="journal-more" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}{{ settings.phone }}</a>
+      <a href="/katalog/">Каталог запчастей {{ icon("arrow") }}</a>
+    </aside>
   </div>
 </article>
 <section class="contact-band" id="forma" aria-labelledby="forma-title">

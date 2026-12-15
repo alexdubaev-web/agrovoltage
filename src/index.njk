@@ -12,40 +12,52 @@ bodyClass: page-home
 {%- set first = heroSymptoms[0] -%}
 {#- sizes по замеру ширины сцены: 769–1023 — во всю ширину контейнера, с 1024 — около 64vw, с 1440 — 900 px. -#}
 {%- set xraySizes = "(min-width: 1440px) 900px, (min-width: 1024px) 64vw, (min-width: 769px) calc(100vw - 48px), 100vw" -%}
-<section class="hero field-hero" aria-labelledby="hero-title">
-  <div class="field-scene">
-    <img class="field-machine" src="{{ h.hero.image }}" fetchpriority="high" alt="" width="1942" height="809">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="workshop">
+    <img src="{{ h.hero.image }}" fetchpriority="high" alt="Мастер проверяет разъём жгута на тракторе" width="1254" height="1254">
+    {% set labels = { "cab": "Кабина", "harness": "Проводка", "charge": "Генератор" } %}
     {% for s in heroSymptoms %}
-    {% if s.system in ['ecu','charge','cab'] %}
-    <a class="hotspot" data-point="{{ s.system }}" href="{{ s.serviceUrl }}" aria-label="{{ s.label }}. Открыть диагностику">
-      <span>{{ s.label }}</span>
+    {% if labels[s.system] %}
+    <a class="terminal" data-point="{{ s.system }}" href="{{ s.serviceUrl }}" aria-label="{{ labels[s.system] }}. {{ s.label }}. Открыть диагностику">
+      <span>{{ labels[s.system] }}</span>
     </a>
     {% endif %}
     {% endfor %}
   </div>
-  <div class="container field-intro">
-    <div class="eyebrow">Сервис сельхозтехники</div>
-    <h1 id="hero-title"><span>{{ h.hero.title | escape | replace('в работу', '<em>в работу</em>') | safe }}</span>
-      <span class="hero__lead">{{ h.hero.lead }}</span></h1>
-    <div class="hero__actions">
-      <a class="btn btn--primary" href="#zayavka" data-lead-open>{{ icon("tools") }}Вызвать мастера</a>
-      <a class="btn btn--ghost" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}Позвонить</a>
+  <div class="diagnosis">
+    <svg class="traces" viewBox="0 0 360 310" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d="M360 26H256l-56 56H91L57 116H13M360 46h-92l-55 55H99l-66 66M360 66h-79l-55 55H111l-56 56M360 86h-66l-55 55h-69l-44 44v53M360 106h-54l-55 55h-69l-36 36v75M360 126h-42l-55 55h-69l-28 28v83"/>
+      <g stroke-width="2"><circle cx="8" cy="116" r="5"/><circle cx="29" cy="171" r="5"/><circle cx="51" cy="181" r="5"/><circle cx="126" cy="243" r="5"/><circle cx="146" cy="277" r="5"/><circle cx="166" cy="297" r="5"/></g>
+    </svg>
+    <div class="diagnosis__inner">
+      <div class="service-tag">
+        <svg viewBox="0 0 44 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 10h10l4-7 6 14 6-14 4 7h8"/><circle cx="40" cy="10" r="3"/></svg>
+        Выездной сервис
+      </div>
+      <h1 id="hero-title"><span>{{ h.hero.title | escape | replace('в работу', '<em>в работу</em>') | safe }}</span>
+        <span class="hero__lead">{{ h.hero.lead }}</span>
+      </h1>
+      {% if heroSymptoms.length %}
+      <details class="selector">
+        <summary id="xray-ask">{{ icon("ecu") }}<span>Выберите неисправность</span>{{ icon("chevron") }}</summary>
+        <ul class="symptoms" role="list" aria-labelledby="xray-ask">
+          {%- for s in heroSymptoms %}
+          <li><a class="symptom" href="{{ s.serviceUrl }}" data-xray-symptom data-system="{{ s.system }}" data-hint="{{ s.hint }}" data-service="{{ s.serviceTitle }}" data-service-url="{{ s.serviceUrl }}" data-price="{{ s.price }}" data-demo="{{ s.demo }}">{{ icon(s.system) }}<span>{{ s.label }}</span>{{ icon("arrow") }}</a></li>
+          {%- endfor %}
+        </ul>
+      </details>
+      {% endif %}
+      <div class="hero__actions">
+        <a href="{{ settings.phoneHref }}" data-goal="phone" aria-label="Позвонить {{ settings.phone }}">{{ icon("phone") }}Позвонить</a>
+        <a href="#zayavka" data-lead-open>{{ icon("tools") }}Вызвать мастера</a>
+      </div>
     </div>
   </div>
 </section>
 <div class="field-content">
   <div class="container">
     {%- if heroSymptoms.length %}
-    <div class="field-ask">
-      <div class="field-heading"><h2 id="xray-ask">Что случилось?</h2><p>Выберите симптом, чтобы увидеть возможную причину</p></div>
-      <ul class="symptoms" role="list" aria-labelledby="xray-ask">
-        {%- for s in heroSymptoms %}
-        <li><a class="symptom" href="{{ s.serviceUrl }}" data-xray-symptom data-system="{{ s.system }}" data-hint="{{ s.hint }}" data-service="{{ s.serviceTitle }}" data-service-url="{{ s.serviceUrl }}" data-price="{{ s.price }}">{{ icon(s.system, "symptom__icon") }}<span class="symptom__label">{{ s.label }}</span><span class="symptom__mark">{{ icon("check") }}</span></a></li>
-        {%- endfor %}
-      </ul>
-    </div>
-
-    <div class="diagnostic" id="diagnostic" hidden>
+    <div class="diagnostic" id="diagnostic" role="region" aria-label="Возможная причина" tabindex="-1" hidden>
       <button type="button" class="diagnostic-close" aria-label="Закрыть диагностику">{{ icon("close") }}</button>
     <div class="xray" data-xray data-active="{{ xray.active }}">
       <div class="xray__stage">
@@ -74,48 +86,66 @@ bodyClass: page-home
     </div>
 
     <div class="xray-card" data-xray-card aria-live="polite">
-      <span class="xray-card__icon">{{ icon("gear") }}</span>
+
       <div class="xray-card__body">
         {#- Невидимые копии текста всех причин в той же ячейке: высота карточки — по самой длинной,
             смена причины не меняет высоту первого экрана (история 18). -#}
         {%- for s in heroSymptoms %}
         <div class="xray-card__sizer" aria-hidden="true">
-          <p class="xray-card__title">Чаще всего причина: {{ s.hint }}</p>
-          <p class="xray-card__meta"><span class="xray-card__service">{{ s.serviceTitle }}</span> <span class="xray-card__price">{{ s.price or "по запросу" }}</span></p>
+          <p class="fault-caption">{{ icon("ecu") }}<strong>{{ s.label }}</strong></p>
+          <p class="xray-card__title">Возможная причина — {{ s.hint }}</p>
+          <p class="xray-card__meta"><span class="xray-card__service">{{ s.serviceTitle }}</span> <span class="xray-card__price">{{ s.price or "по запросу" }}</span>{% if s.demo %} <span class="badge">Демо</span>{% endif %}</p>
         </div>
         {%- endfor %}
         <div class="xray-card__text">
-          <p class="xray-card__title">Чаще всего причина: <span data-xray-hint>{{ first.hint }}</span></p>
-          <p class="xray-card__meta"><a class="xray-card__service" href="{{ first.serviceUrl }}" data-xray-service>{{ first.serviceTitle }}</a> <span class="xray-card__price" data-xray-price>{{ first.price or "по запросу" }}</span></p>
+          <p class="fault-caption">{{ icon("ecu") }}<strong data-fault-title>{{ first.label }}</strong></p>
+          <p class="xray-card__title">Возможная причина — <span data-xray-hint>{{ first.hint }}</span></p>
+          <p class="xray-card__meta"><a class="xray-card__service" href="{{ first.serviceUrl }}" data-xray-service>{{ first.serviceTitle }}</a> <span class="xray-card__price" data-xray-price>{{ first.price or "по запросу" }}</span> <span class="badge" data-fault-demo{% if not first.demo %} hidden{% endif %}>Демо</span></p>
         </div>
       </div>
-      <a class="btn btn--primary xray-card__cta" href="#zayavka" data-lead-open data-service="{{ first.serviceTitle }}" data-xray-cta>Записаться</a>
+      <a class="btn btn--primary xray-card__cta" href="#zayavka" data-lead-open data-service="{{ first.serviceTitle }}" data-xray-cta>Связаться с мастером</a>
     </div>
     </div>
     {%- endif %}
   </div>
+  <div class="tariffs">
+    <div class="container tariffs__inner">
+      <div>
+        <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 14s-5-5-5-8a5 5 0 0 1 10 0c0 3-5 8-5 8Zm18 16s-5-5-5-8a5 5 0 0 1 10 0c0 3-5 8-5 8ZM16 7h9a3 3 0 0 1 0 6h-8l-5 6H6a4 4 0 0 0 0 8h10"/><circle cx="7" cy="6" r="1"/><circle cx="25" cy="22" r="1"/></svg>
+        <span>Выезд</span><strong>{{ settings.travelPerKm | price }}/км</strong>
+      </div>
+      <div>
+        <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><path d="M16 7v10l6 3"/></svg>
+        <span>Нормо-час</span><strong>{{ settings.laborPerHour | price }}</strong><small>с НДС {{ settings.laborVatPercent }}%</small>
+      </div>
+      <a href="#vyezd"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 17h.01M12 17h.01M16 17h.01"/></svg>Рассчитать стоимость</a>
+    </div>
+  </div>
+
 {%- if mainServices.length %}
-<section id="uslugi" aria-labelledby="uslugi-title">
-  <div class="container">
-    <div class="section__head">
+<section class="section" id="uslugi" aria-labelledby="uslugi-title">
+  <div class="container service-directory">
+    <div class="directory-head">
       <h2 id="uslugi-title">Что ремонтируем</h2>
       <a class="section__more" href="/uslugi/">Все услуги и цены</a>
     </div>
-    <ul class="service-list portfolio" role="list">
+    <ul class="service-list" role="list">
       {% for s in mainServices %}
-      <li class="service-row portfolio__item" data-service-id="{{ s.slug }}">
-        <span class="portfolio__image"{% if s.data.image %} style="--cover:url('{{ s.data.image }}')"{% endif %}></span>
-        {% if s.data.demo %}<span class="badge badge--demo">Демо</span>{% endif %}
+      <li class="service-row" data-service-id="{{ s.slug }}">
+        <span class="directory-index" aria-hidden="true">{{ "0" if loop.index < 10 }}{{ loop.index }}</span>
         <a class="service-row__link" href="{{ s.url }}">{{ s.data.title }}</a>
+        {% if s.data.demo %}<span class="badge badge--demo">Демо</span>{% endif %}
         <span class="service-row__price">{{ servicePrice(s.data) }}</span>
+        {{ icon("arrow") }}
       </li>
       {% endfor %}
     </ul>
   </div>
 </section>
+
 {%- endif %}
 {%- if h.steps and h.steps.length %}
-<section class="section" id="etapy" aria-labelledby="etapy-title">
+<section class="section section--alt" id="etapy" aria-labelledby="etapy-title">
   <div class="container">
     <h2 id="etapy-title">Как проходит ремонт</h2>
     <ol class="steps">
@@ -156,7 +186,7 @@ bodyClass: page-home
 
 {%- set latest = collections.articles.slice(0, 3) %}
 {%- if (h.faq and h.faq.length) or latest.length %}
-<div class="section split">
+<div class="section section--alt split">
   <div class="container split__grid">
     {%- if latest.length %}
     <section id="stati" aria-labelledby="stati-title">
@@ -170,7 +200,7 @@ bodyClass: page-home
           {%- if a.data.demo %}<span class="badge badge--demo article-card__demo">Демо</span>{% endif %}
           <span class="article-card__media">{% if a.data.cover %}{% image a.data.cover, a.data.title, "(min-width: 1100px) 440px, (min-width: 769px) 32vw, 100vw" %}{% endif %}</span>
           <h3 class="article-card__title"><a href="{{ a.url }}">{{ a.data.title }}</a></h3>
-          <span class="btn-round btn-round--sm" aria-hidden="true">{{ icon("arrow") }}</span>
+          <span class="article-direction" aria-hidden="true">{{ icon("arrow") }}</span>
         </article>
         {%- endeach %}
       </div>
