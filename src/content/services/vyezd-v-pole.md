@@ -2,7 +2,8 @@
 slug: vyezd-v-pole
 title: Выездной ремонт электрики
 group: field
-order: 8
+order: 9
+extra: true
 priceFrom: null
 summary: 'Приезжаем к машине в хозяйство или в поле: ищем неисправность электрики на месте и чиним, если это можно сделать без разборки.'
 symptoms:

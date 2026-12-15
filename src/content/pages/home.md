@@ -41,8 +41,8 @@ symptoms:
     hint: щётки или регулятор напряжения генератора
   - label: Ошибки на мониторе
     system: ecu
-    service: diagnostika-elektriki
-    hint: датчик, разъём или обрыв провода к блоку управления
+    service: remont-blokov-upravleniya
+    hint: сбой питания, разъём или сам блок управления
   - label: Не работает свет
     system: cab
     service: elektrooborudovanie-kabiny-i-osveshcheniya

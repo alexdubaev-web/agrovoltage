@@ -112,14 +112,13 @@ bodyClass: page-home
         <ul class="service-group__rows" role="list">
           {%- asyncEach s in g.items %}
           <li class="service-row">
-            <span class="service-row__media">{% if s.image %}{% image s.image, s.title, "(min-width: 769px) 136px, 112px" %}{% endif %}</span>
+            <span class="service-row__media">{% if s.data.image %}{% image s.data.image, s.data.title, "(min-width: 769px) 136px, 112px" %}{% endif %}</span>
             <span class="service-row__text">
-              <a class="service-row__link" href="{{ s.url }}">{{ s.title }}</a>
-              {%- set sDoc = collections.services | findByTitle(s.title) %}
-              {%- if sDoc and sDoc.data.demo %}<span class="badge badge--demo service-row__demo">Демо</span>{% endif %}
-              <span class="service-row__summary">{{ s.summary }}</span>
+              <a class="service-row__link" href="{{ s.url }}">{{ s.data.title }}</a>
+              {%- if s.data.demo %}<span class="badge badge--demo service-row__demo">Демо</span>{% endif %}
+              <span class="service-row__summary">{{ s.data.summary }}</span>
             </span>
-            <span class="service-row__price">{{ s.price or "по запросу" }}</span>
+            <span class="service-row__price">{% if s.data.priceFrom %}от {{ s.data.priceFrom | price }}{% else %}по запросу{% endif %}</span>
             <span class="btn-round" aria-hidden="true">{{ icon("arrow") }}</span>
           </li>
           {%- endeach %}

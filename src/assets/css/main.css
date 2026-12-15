@@ -861,3 +861,5 @@ a.chip:hover { border-color: var(--brand); color: var(--brand); }
 .link-row__note { grid-area: note; font-size: .875rem; color: var(--muted); }
 .link-row .btn-round { grid-area: btn; }
 .link-row:hover .btn-round { background: var(--brand); color: #fff; }
+
+.service-page .page-head__text { min-width: 0; hyphens: auto; }

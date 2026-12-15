@@ -12,8 +12,8 @@ breadcrumbs:
 {%- set home = collections.pages | findBySlug("home") -%}
 <section class="page-head">
   <div class="container">
-    <h1>Диагностика и ремонт электрики John Deere</h1>
-    <p class="lead">Ищем причину неисправности, ремонтируем проводку, генераторы, стартеры, оборудование кабины и кондиционеры. Точную сумму называем после диагностики.</p>
+    <h1>Электрика и кондиционеры сельхозтехники John Deere</h1>
+    <p class="lead">Ищем неисправности и ремонтируем электрооборудование тракторов, комбайнов и опрыскивателей. Изготавливаем жгуты проводки, устанавливаем и ремонтируем кондиционеры.</p>
   </div>
 </section>
 
@@ -66,10 +66,10 @@ breadcrumbs:
 <section class="contact-band" id="forma" aria-labelledby="forma-title">
   <div class="container contact-band__inner">
     <div class="contact-band__head">
-      <h2 id="forma-title">Не нашли свою неисправность?</h2>
+      <h2 id="forma-title">Нужна другая услуга?</h2>
       <a class="contact-band__phone" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}{{ settings.phone }}</a>
     </div>
-    {% set leadForm = { type: "callback", id: "page", variant: "inline", messageLabel: "Что с машиной" } %}
+    {% set leadForm = { type: "callback", id: "page", variant: "inline", messageLabel: "Модель и задача" } %}
     {% include "partials/lead-form.njk" %}
   </div>
 </section>

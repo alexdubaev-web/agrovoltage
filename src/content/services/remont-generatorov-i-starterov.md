@@ -1,8 +1,8 @@
 ---
 slug: remont-generatorov-i-starterov
-title: Ремонт генераторов и стартеров
+title: Ремонт стартеров и генераторов
 group: equipment
-order: 4
+order: 5
 priceFrom: 4000
 summary: 'Проверяем генератор и стартер на стенде, меняем щётки, подшипники, втулки, регулятор напряжения и диодный мост.'
 symptoms:

@@ -13,16 +13,17 @@ const SETTINGS = JSON.parse(fs.readFileSync(path.join(ROOT, "src/_data/settings.
 const page = (url, dist = DIST) => dom(path.join(dist, url, "index.html"));
 const text = (el) => el.textContent.replace(/\s+/g, " ").trim();
 
-const SERVICES = [
+const MAIN_SERVICES = [
   "diagnostika-elektriki",
   "remont-elektriki",
   "remont-provodki-i-zhgutov",
+  "izgotovlenie-zhgutov",
+  "remont-blokov-upravleniya",
   "remont-generatorov-i-starterov",
-  "elektrooborudovanie-kabiny-i-osveshcheniya",
   "diagnostika-i-remont-kondicionerov",
-  "zapravka-kondicionera",
-  "vyezd-v-pole",
+  "ustanovka-kondicionera",
 ];
+const SERVICES = [...MAIN_SERVICES, "vyezd-v-pole", "elektrooborudovanie-kabiny-i-osveshcheniya", "zapravka-kondicionera"];
 const SECTION_IDS = ["priznaki", "diagnostika", "raboty", "etapy", "modeli", "faq", "ceny", "zayavka-uslugi"];
 
 describe("страницы услуг", () => {
@@ -50,8 +51,10 @@ describe("страницы услуг", () => {
       const title = text(h1s[0]).split(" John Deere")[0];
       const buttons = [...doc.querySelectorAll("#ceny a[data-lead-open]")];
       assert.ok(buttons.length >= 3);
-      for (const b of buttons) {
-        assert.equal(b.textContent.trim(), "Записаться");
+      const custom = ["izgotovlenie-zhgutov", "ustanovka-kondicionera"].includes(slug);
+      if (custom) assert.equal(text(doc.querySelector("#priznaki-title")), "Когда нужна услуга");
+      for (const b of [...buttons, doc.querySelector(".page-head [data-lead-open]")]) {
+        assert.equal(b.textContent.trim(), custom ? "Узнать стоимость" : "Записаться");
         assert.equal(b.getAttribute("href"), "#zayavka");
         assert.equal(b.getAttribute("data-service"), title);
       }
@@ -77,20 +80,26 @@ describe("страницы услуг", () => {
 describe("/uslugi/", () => {
   test("строки услуг по группам как на главной, цена «от» или «по запросу», ItemList", () => {
     const doc = page("/uslugi");
-    const groups = [...doc.querySelectorAll(".service-group > h2.service-group__title")].map(text);
-    assert.deepEqual(groups, ["Электрика", "Электрооборудование", "Климат"]);
+    const groups = [...doc.querySelectorAll(".service-group > h2.service-group__title")].map((h) => text(h).replace("\u00ad", ""));
+    assert.deepEqual(groups, ["Электрика", "Электрооборудование", "Климат", "Дополнительно"]);
     const rows = doc.querySelectorAll(".service-group .service-row");
-    assert.equal(rows.length, 8);
+    assert.equal(rows.length, SERVICES.length);
     for (const row of rows) assert.match(row.querySelector(".service-row__link").getAttribute("href"), /^\/uslugi\/[a-z-]+\/$/);
     assert.deepEqual(
       [...doc.querySelectorAll("#climate .service-row__link")].map((a) => a.getAttribute("href")).sort(),
-      ["/uslugi/diagnostika-i-remont-kondicionerov/", "/uslugi/zapravka-kondicionera/"],
+      ["/uslugi/diagnostika-i-remont-kondicionerov/", "/uslugi/ustanovka-kondicionera/"],
     );
     const prices = [...doc.querySelectorAll(".service-row__price")].map(text);
     assert.ok(prices.some((p) => /^от 2.?500 ₽$/.test(p)), prices.join("|"));
     assert.ok(prices.includes("по запросу"));
     assert.ok(ldTypes(doc).includes("ItemList"));
-    assert.equal(ldNode(doc, "ItemList").itemListElement.length, 8);
+    for (const [url, expected] of [["/", MAIN_SERVICES], ["/uslugi", SERVICES]]) {
+      const list = page(url);
+      const links = [...list.querySelectorAll(".service-list .service-row__link")];
+      assert.deepEqual(links.map((a) => a.getAttribute("href")), expected.map((slug) => `/uslugi/${slug}/`));
+      assert.deepEqual(ldNode(list, "ItemList").itemListElement.map(({ name, url }) => [name, new URL(url).pathname]),
+        links.map((a) => [text(a), a.getAttribute("href")]));
+    }
   });
 });
 
@@ -139,7 +148,8 @@ describe("регионы", () => {
       assert.ok(text(doc.querySelector("h1")).includes(name));
       const places = [...doc.querySelectorAll("li")].map(text).filter((t) => t.includes("[уточнить]"));
       assert.ok(places.length >= 3);
-      assert.equal(doc.querySelectorAll("#uslugi .service-row__link[href^='/uslugi/']").length, 8);
+      assert.deepEqual([...doc.querySelectorAll("#uslugi .service-row__link")].map((a) => a.getAttribute("href")).sort(),
+        SERVICES.map((slug) => "/uslugi/" + slug + "/").sort());
       assert.ok(doc.querySelector("#faq details"));
       assert.ok(doc.querySelector("form[data-lead-form]#lead-region"));
       assert.ok(ldTypes(doc).includes("FAQPage"));
@@ -265,8 +275,8 @@ describe("демо-флаг и пагинация (отдельная сборк
       ["главная: запчасти", home.querySelectorAll("#zapchasti [data-product-card]"), 1],
       ["главная: статьи", home.querySelectorAll("#stati article"), 3],
       ["каталог", page("/katalog").querySelectorAll("[data-product-card]"), 12],
-      ["/uslugi/", page("/uslugi").querySelectorAll(".service-row"), 8],
-      ...REGION_PAGES.map((u) => [u, page(u).querySelectorAll("#uslugi .service-row"), 8]),
+      ["/uslugi/", page("/uslugi").querySelectorAll(".service-row"), SERVICES.length],
+      ...REGION_PAGES.map((u) => [u, page(u).querySelectorAll("#uslugi .service-row"), SERVICES.length]),
     ];
     for (const [name, items, min] of lists) {
       assert.ok(items.length >= min, `${name}: ${items.length}`);

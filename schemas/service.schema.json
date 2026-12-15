@@ -29,6 +29,8 @@
         "field"
       ]
     },
+    "extra": { "type": "boolean" },
+    "customOrder": { "type": "boolean" },
     "summary": {
       "type": "string",
       "minLength": 1

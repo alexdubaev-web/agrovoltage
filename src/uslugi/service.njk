@@ -9,6 +9,7 @@ pagination:
     FAQ, цены с «Записаться», форма. id блоков — контракт tests/pages.test.mjs. -#}
 {%- from "partials/icon.njk" import icon -%}
 {%- set s = service.data -%}
+{%- set action = "Узнать стоимость" if s.customOrder else "Записаться" -%}
 <article class="service-page">
   <section class="page-head{% if s.image %} page-head--media{% endif %}">
     <div class="container page-head__grid">
@@ -17,11 +18,11 @@ pagination:
         <p class="lead">{{ s.summary }}</p>
         <p class="page-head__price">
           <span class="page-head__price-value">{% if s.priceFrom %}от {{ s.priceFrom | price }}{% else %}Цена по запросу{% endif %}</span>
-          <span class="page-head__price-note">точную сумму называем после диагностики</span>
+          <span class="page-head__price-note">{{ "стоимость зависит от комплектации машины" if s.customOrder else "точную сумму называем после диагностики" }}</span>
           {%- if s.demo %} <span class="badge badge--demo">Демо</span>{% endif %}
         </p>
         <div class="actions">
-          <a class="btn btn--primary" href="#zayavka" data-lead-open data-service="{{ s.title }}" data-message="Нужна услуга: {{ s.title }}">Записаться</a>
+          <a class="btn btn--primary" href="#zayavka" data-lead-open data-service="{{ s.title }}" data-message="Нужна услуга: {{ s.title }}">{{ action }}</a>
           <a class="btn btn--ghost" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}Позвонить</a>
         </div>
       </div>
@@ -44,13 +45,13 @@ pagination:
     <div class="container pair">
       {%- if hasSymptoms %}
       <section class="plane" id="priznaki" aria-labelledby="priznaki-title">
-        <h2 id="priznaki-title">Признаки неисправности</h2>
-        <ul class="mark-list mark-list--fault" role="list">{% for item in s.symptoms %}<li>{{ item }}</li>{% endfor %}</ul>
+        <h2 id="priznaki-title">{{ "Когда нужна услуга" if s.customOrder else "Признаки неисправности" }}</h2>
+        <ul class="mark-list{% if not s.customOrder %} mark-list--fault{% endif %}" role="list">{% for item in s.symptoms %}<li>{% if s.customOrder %}{{ icon("check") }}{% endif %}{{ item }}</li>{% endfor %}</ul>
       </section>
       {%- endif %}
       {%- if hasChecks %}
       <section class="plane" id="diagnostika" aria-labelledby="diagnostika-title">
-        <h2 id="diagnostika-title">Что проверяем на диагностике</h2>
+        <h2 id="diagnostika-title">{{ "Что уточняем перед заказом" if s.customOrder else "Что проверяем на диагностике" }}</h2>
         <ul class="mark-list" role="list">{% for item in s.diagnosticsSteps %}<li>{{ icon("check") }}{{ item }}</li>{% endfor %}</ul>
       </section>
       {%- endif %}
@@ -61,7 +62,7 @@ pagination:
   {%- if s.works and s.works.length %}
   <section class="section" id="raboty" aria-labelledby="raboty-title">
     <div class="container">
-      <h2 id="raboty-title">Что ремонтируем и меняем</h2>
+      <h2 id="raboty-title">Что входит в услугу</h2>
       <ul class="mark-list mark-list--cols" role="list">{% for item in s.works %}<li>{{ icon("check") }}{{ item }}</li>{% endfor %}</ul>
     </div>
   </section>
@@ -70,7 +71,7 @@ pagination:
   {%- if s.stages and s.stages.length %}
   <section class="section section--alt" id="etapy" aria-labelledby="etapy-title">
     <div class="container">
-      <h2 id="etapy-title">Как проходит ремонт</h2>
+      <h2 id="etapy-title">Этапы работы</h2>
       <ol class="steps steps--on-surface">
         {%- for item in s.stages %}
         <li class="steps__item">
@@ -79,7 +80,7 @@ pagination:
         </li>
         {%- endfor %}
       </ol>
-      <p class="note">Ремонт начинаем только после того, как вы согласовали перечень работ и стоимость.</p>
+      <p class="note">Начинаем работу только после того, как вы согласовали перечень работ и стоимость.</p>
     </div>
   </section>
   {%- endif %}
@@ -122,7 +123,7 @@ pagination:
     <div class="container">
       <div class="section__head">
         <h2 id="ceny-title">Цены на работы</h2>
-        <p class="section__note">Цены ориентировочные. Точную сумму называем после диагностики, до начала ремонта.</p>
+        <p class="section__note">Стоимость согласуем до начала работ.</p>
       </div>
       {%- for group in s.prices %}
       <div class="price-group">
@@ -134,7 +135,7 @@ pagination:
             <tr>
               <td data-label="Работа">{{ item.name }}</td>
               <td data-label="Цена">{{ item.price | price }}</td>
-              <td><a class="btn btn--primary" href="#zayavka" data-lead-open data-service="{{ s.title }}" data-message="{{ s.title }}: {{ item.name }}">Записаться</a></td>
+              <td><a class="btn btn--primary" href="#zayavka" data-lead-open data-service="{{ s.title }}" data-message="{{ s.title }}: {{ item.name }}">{{ action }}</a></td>
             </tr>
             {%- endfor %}
           </tbody>
@@ -148,10 +149,10 @@ pagination:
   <section class="contact-band" id="zayavka-uslugi" aria-labelledby="zayavka-uslugi-title">
     <div class="container contact-band__inner">
       <div class="contact-band__head">
-        <h2 id="zayavka-uslugi-title">Записаться на услугу</h2>
+        <h2 id="zayavka-uslugi-title">{{ "Запросить расчёт" if s.customOrder else "Записаться на услугу" }}</h2>
         <a class="contact-band__phone" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}{{ settings.phone }}</a>
       </div>
-      {% set leadForm = { type: "service", id: "service", service: s.title, message: "Нужна услуга: " + s.title, submit: "Записаться", variant: "inline", messageLabel: "Модель и что случилось" } %}
+      {% set leadForm = { type: "service", id: "service", service: s.title, message: "Нужна услуга: " + s.title, submit: action, variant: "inline", messageLabel: "Модель машины и задача" } %}
       {% include "partials/lead-form.njk" %}
     </div>
   </section>

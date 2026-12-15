@@ -68,7 +68,7 @@ describe("главная: рентген трактора", () => {
       [
         ["Не заводится", "start", "remont-elektriki"],
         ["Не заряжает АКБ", "charge", "remont-generatorov-i-starterov"],
-        ["Ошибки на мониторе", "ecu", "diagnostika-elektriki"],
+        ["Ошибки на мониторе", "ecu", "remont-blokov-upravleniya"],
         ["Не работает свет", "cab", "elektrooborudovanie-kabiny-i-osveshcheniya"],
         ["Повреждён жгут", "harness", "remont-provodki-i-zhgutov"],
         ["Не холодит кондиционер", "climate", "diagnostika-i-remont-kondicionerov"],

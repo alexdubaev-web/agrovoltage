@@ -1,6 +1,6 @@
 ---
 slug: diagnostika-elektriki
-title: Диагностика электрики и электроники
+title: Поиск неисправностей и диагностика сельхозтехники
 group: diagnostics
 order: 1
 priceFrom: 2500
