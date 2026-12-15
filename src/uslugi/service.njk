@@ -11,7 +11,7 @@ pagination:
 {%- from "partials/service-prices.njk" import servicePrice, labor, travel with context -%}
 {%- set s = service.data -%}
 {%- set action = "Узнать стоимость" if s.customOrder else "Записаться" -%}
-<article class="service-page">
+<article class="service-page" data-service-id="{{ service.slug }}">
   <section class="page-head{% if s.image %} page-head--media{% endif %}">
     <div class="container page-head__grid">
       <div class="page-head__text">
@@ -28,7 +28,7 @@ pagination:
         </div>
       </div>
       {%- if s.image %}
-      <div class="page-head__media">{% image s.image, s.title, "(min-width: 1024px) 520px, 100vw", true %}</div>
+      <div class="page-head__media">{% image s.image, s.title, "(min-width: 701px) 55vw, 100vw", true %}</div>
       {%- endif %}
     </div>
   </section>
@@ -164,4 +164,5 @@ pagination:
       {% include "partials/lead-form.njk" %}
     </div>
   </section>
+  {% if s.group == "field" %}{% include "partials/estimate.njk" %}{% endif %}
 </article>

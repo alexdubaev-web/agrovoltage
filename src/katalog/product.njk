@@ -12,11 +12,12 @@ permalink: "{{ product.url }}"
   <section class="page-head">
     <div class="container product__grid">
       <div class="product__media">
-        {%- if pImg %}{% image pImg, product.data.title, "(min-width: 1024px) 560px, 100vw", true %}{% else %}<span class="product-ph product-ph--large">{{ icon("harness") }}{{ product.data.sku }}<small>Фото пока нет</small></span>{% endif %}
+        {%- if pImg %}{% image pImg, product.data.title, "(min-width: 1024px) 560px, 100vw", true %}{% else %}<span class="product-ph product-ph--large">{{ icon("harness") }}{{ product.data.sku }}<small>Жгут проводов · фото уточняется</small></span>{% endif %}
       </div>
       <div class="product__info">
         <h1>{{ product.data.title }}</h1>
         <p class="product__sku">Артикул: {{ product.data.sku }}{% if product.data.demo %} <span class="badge badge--demo">Демо</span>{% endif %}</p>
+        <button class="sku-copy" type="button" data-copy-sku="{{ product.data.sku }}" hidden>Скопировать артикул</button>
         <div class="product__buy plane">
           <p class="product__price">{{ product.data.price | price }}</p>
           <p class="product__stock">{% if product.data.inStock %}<span class="badge badge--live">{{ icon("check") }}В наличии</span>{% else %}<span class="badge badge--demo">Под заказ</span>{% endif %}</p>

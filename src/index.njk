@@ -3,7 +3,7 @@ layout: layouts/base.njk
 permalink: /
 bodyClass: page-home
 ---
-{#- Ночная главная. Данные первого экрана, групп услуг
+{#- Главная. Данные первого экрана, групп услуг
     и запчастей готовит src/index.11tydata.js. Поведение «рентгена» — src/assets/js/xray.js. -#}
 {%- from "partials/icon.njk" import icon -%}
 {%- from "partials/service-prices.njk" import servicePrice, rates with context -%}
@@ -12,23 +12,32 @@ bodyClass: page-home
 {%- set first = heroSymptoms[0] -%}
 {#- sizes по замеру ширины сцены: 769–1023 — во всю ширину контейнера, с 1024 — около 64vw, с 1440 — 900 px. -#}
 {%- set xraySizes = "(min-width: 1440px) 900px, (min-width: 1024px) 64vw, (min-width: 769px) calc(100vw - 48px), 100vw" -%}
-<section class="hero night-hero" style="--scene: url('{{ h.hero.image }}')" aria-labelledby="hero-title">
-  <div class="container">
-    <div class="night-copy">
-      <h1 id="hero-title"><span>{{ h.hero.title }}</span> <span class="hero__lead">{{ h.hero.lead }}</span></h1>
-      <div class="hero__actions">
-        <a class="btn btn--primary" href="#zayavka" data-lead-open>Оставить заявку</a>
-        <a class="btn btn--ghost" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}Позвонить</a>
-      </div>
+<section class="hero field-hero" aria-labelledby="hero-title">
+  <div class="field-scene">
+    <img class="field-machine" src="{{ h.hero.image }}" fetchpriority="high" alt="" width="1942" height="809">
+    {% for s in heroSymptoms %}
+    {% if s.system in ['ecu','charge','cab'] %}
+    <a class="hotspot" data-point="{{ s.system }}" href="{{ s.serviceUrl }}" aria-label="{{ s.label }}. Открыть диагностику">
+      <span>{{ s.label }}</span>
+    </a>
+    {% endif %}
+    {% endfor %}
+  </div>
+  <div class="container field-intro">
+    <div class="eyebrow">Сервис сельхозтехники</div>
+    <h1 id="hero-title"><span>{{ h.hero.title | escape | replace('в работу', '<em>в работу</em>') | safe }}</span>
+      <span class="hero__lead">{{ h.hero.lead }}</span></h1>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="#zayavka" data-lead-open>{{ icon("tools") }}Вызвать мастера</a>
+      <a class="btn btn--ghost" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}Позвонить</a>
     </div>
-
   </div>
 </section>
-<div class="night-service">
+<div class="field-content">
   <div class="container">
     {%- if heroSymptoms.length %}
-    <div class="night-ask">
-      <h2 id="xray-ask">Что случилось?</h2>
+    <div class="field-ask">
+      <div class="field-heading"><h2 id="xray-ask">Что случилось?</h2><p>Выберите симптом, чтобы увидеть возможную причину</p></div>
       <ul class="symptoms" role="list" aria-labelledby="xray-ask">
         {%- for s in heroSymptoms %}
         <li><a class="symptom" href="{{ s.serviceUrl }}" data-xray-symptom data-system="{{ s.system }}" data-hint="{{ s.hint }}" data-service="{{ s.serviceTitle }}" data-service-url="{{ s.serviceUrl }}" data-price="{{ s.price }}">{{ icon(s.system, "symptom__icon") }}<span class="symptom__label">{{ s.label }}</span><span class="symptom__mark">{{ icon("check") }}</span></a></li>
@@ -89,13 +98,13 @@ bodyClass: page-home
 <section id="uslugi" aria-labelledby="uslugi-title">
   <div class="container">
     <div class="section__head">
-      <h2 id="uslugi-title">Услуги</h2>
+      <h2 id="uslugi-title">Что ремонтируем</h2>
       <a class="section__more" href="/uslugi/">Все услуги и цены</a>
     </div>
-    <ul class="service-list night-grid" role="list">
+    <ul class="service-list portfolio" role="list">
       {% for s in mainServices %}
-      <li class="service-row night-tile" data-service-id="{{ s.slug }}">
-        <span class="night-photo"{% if s.data.image %} style="--cover:url('{{ s.data.image }}')"{% endif %}></span>
+      <li class="service-row portfolio__item" data-service-id="{{ s.slug }}">
+        <span class="portfolio__image"{% if s.data.image %} style="--cover:url('{{ s.data.image }}')"{% endif %}></span>
         {% if s.data.demo %}<span class="badge badge--demo">Демо</span>{% endif %}
         <a class="service-row__link" href="{{ s.url }}">{{ s.data.title }}</a>
         <span class="service-row__price">{{ servicePrice(s.data) }}</span>
@@ -116,7 +125,7 @@ bodyClass: page-home
         <span class="steps__num" aria-hidden="true">{{ "0" if loop.index < 10 }}{{ loop.index }}</span>
         <span class="steps__body">
           <span class="steps__title">{{ parts[0] }}</span>
-          {%- if parts.length > 1 %}<span class="visually-hidden">{{ parts.slice(1).join(": ") }}</span>{% endif %}
+          {%- if parts.length > 1 %}<span class="steps__text">{{ parts.slice(1).join(": ") }}</span>{% endif %}
         </span>
       </li>
       {%- endfor %}
@@ -125,10 +134,7 @@ bodyClass: page-home
 </section>
 {%- endif %}
 
-  <div class="container trip" id="vyezd">
-    <p>{{ rates() }}</p>
-    <a href="/uslugi/vyezd-v-pole/">Выезд в поле {{ icon("arrow") }}</a>
-  </div>
+  {% include "partials/estimate.njk" %}
 </div>
 {%- if homeProducts.length %}
 <section class="section" id="zapchasti" aria-labelledby="zapchasti-title">
@@ -162,7 +168,7 @@ bodyClass: page-home
         {%- asyncEach a in latest %}
         <article class="article-card">
           {%- if a.data.demo %}<span class="badge badge--demo article-card__demo">Демо</span>{% endif %}
-          <span class="article-card__media">{% if a.data.cover %}{% image a.data.cover, a.data.title, "(min-width: 1100px) 190px, (min-width: 769px) 30vw, 100vw" %}{% endif %}</span>
+          <span class="article-card__media">{% if a.data.cover %}{% image a.data.cover, a.data.title, "(min-width: 1100px) 440px, (min-width: 769px) 32vw, 100vw" %}{% endif %}</span>
           <h3 class="article-card__title"><a href="{{ a.url }}">{{ a.data.title }}</a></h3>
           <span class="btn-round btn-round--sm" aria-hidden="true">{{ icon("arrow") }}</span>
         </article>
@@ -190,7 +196,7 @@ bodyClass: page-home
 <section class="contact-band" id="forma" aria-labelledby="forma-title">
   <div class="container contact-band__inner">
     <div class="contact-band__head">
-      <h2 id="forma-title">Вернём технику в работу</h2>
+      <h2 id="forma-title">Связаться с мастером</h2>
       <a class="contact-band__phone" href="{{ settings.phoneHref }}" data-goal="phone">{{ icon("phone") }}{{ settings.phone }}</a>
     </div>
     {% set leadForm = { type: "callback", id: "home", variant: "inline", messageLabel: "Комментарий" } %}

@@ -10,6 +10,7 @@ pagination:
 {%- from "partials/service-prices.njk" import servicePrice with context -%}
 {%- set a = article.data -%}
 <article class="post">
+  <div class="reading-progress" aria-hidden="true"></div>
   <div class="page-head">
     <div class="container post__head">
       <p class="post__meta"><time datetime="{{ a.date }}">{{ a.date | dateRu }}</time>{% if a.demo %} <span class="badge badge--demo">Демо</span>{% endif %}</p>

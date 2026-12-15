@@ -6,9 +6,9 @@
 {%- from "partials/icon.njk" import icon -%}
 {%- set pImg = product.data.images | first -%}
 {%- set hTag = cardHeading or "h3" -%}
-<article class="product-card" data-product-card>
+<article class="product-card" data-product-card data-stock="{{ product.data.inStock }}" data-cost="{{ product.data.price }}">
   <a class="product-card__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
-    {%- if pImg %}{% image pImg, product.data.title, cardSizes or "(min-width: 1100px) 280px, (min-width: 769px) 30vw, 50vw" %}{% else %}<span class="product-ph" aria-hidden="true">{{ product.data.compatibility | join(" · ") }}</span>{% endif -%}
+    {%- if pImg %}{% image pImg, product.data.title, cardSizes or "(min-width: 1100px) 280px, (min-width: 769px) 30vw, 50vw" %}{% else %}<span class="product-ph" aria-hidden="true"><span>{{ product.data.sku }}</span>{{ product.data.compatibility | join(" · ") }}</span>{% endif -%}
   </a>
   <div class="product-card__body">
     {%- if product.data.demo %}

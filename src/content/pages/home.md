@@ -4,7 +4,7 @@ slug: home
 hero:
   title: Вернём технику в работу
   lead: Диагностика и ремонт электрики, проводки и кондиционеров John Deere
-  image: /assets/images/hero/night-service.webp
+  image: /assets/images/hero/field.webp
 advantages:
   - title: Только электрика и климат
     text: Проводка, генераторы, стартеры, датчики, блоки управления и кондиционеры кабины.
